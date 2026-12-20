@@ -160,19 +160,21 @@ class GoaldleBlurPipeline:
     def __init__(
         self,
         model_name: str = "yolo11x-seg.pt",
+        sam_model: Optional[str] = "sam2.1_b.pt",
         conf: float = 0.18,
         imgsz: int = 1280,
         style: str = "silhouette",
-        max_hold_frames: int = 5,
-        temporal_smooth: float = 0.28,
+        max_hold_frames: int = 4,
+        temporal_smooth: float = 0.22,
         mask_hud: bool = True,
     ):
         import torch
-        from ultralytics import YOLO
+        from ultralytics import YOLO, SAM
 
         self.device = 0 if torch.cuda.is_available() else "cpu"
         self.use_half = torch.cuda.is_available()
         self.model = YOLO(model_name)
+        self.sam = SAM(sam_model) if sam_model else None
         self.conf = conf
         self.imgsz = imgsz
         self.style = style
@@ -223,7 +225,10 @@ class GoaldleBlurPipeline:
             verbose=False,
         )
 
-        detections: List[Tuple[Tuple[int, int, int, int], np.ndarray]] = []
+        raw_boxes: List[Tuple[int, int, int, int]] = []
+        padded_boxes: List[List[int]] = []
+        yolo_masks: List[np.ndarray] = []
+
         for r in results:
             if r.boxes is None or r.masks is None:
                 continue
@@ -240,8 +245,44 @@ class GoaldleBlurPipeline:
                     m = cv2.resize(m, (w, h), interpolation=cv2.INTER_LINEAR)
                 if m.max() > 1.0:
                     m /= 255.0
-                detections.append(((x1, y1, x2, y2), m))
-        return detections
+                bh = max(1, y2 - y1)
+                raw_boxes.append((x1, y1, x2, y2))
+                # Pad top of box by 10% so SAM 2.1 always includes the player's head
+                padded_boxes.append([x1, max(0, y1 - int(0.10 * bh)), x2, y2])
+                yolo_masks.append(m)
+
+        # Refine with SAM 2.1 for pixel-tight arms/legs/torso, unioned with YOLO's head region
+        final_masks = yolo_masks
+        if self.sam is not None and padded_boxes:
+            sam_results = self.sam.predict(
+                source=frame,
+                bboxes=padded_boxes,
+                device=self.device,
+                verbose=False,
+            )
+            sam_masks_list: List[np.ndarray] = []
+            for sr in sam_results:
+                if sr.masks is None:
+                    continue
+                for sm in sr.masks.data.cpu().numpy():
+                    smf = sm.astype(np.float32)
+                    if smf.shape != (h, w):
+                        smf = cv2.resize(smf, (w, h), interpolation=cv2.INTER_LINEAR)
+                    sam_masks_list.append(smf)
+
+            if len(sam_masks_list) == len(raw_boxes):
+                final_masks = []
+                for (x1, y1, x2, y2), ym, sm in zip(raw_boxes, yolo_masks, sam_masks_list):
+                    # Preserve full head/shoulders from YOLO-seg so SAM never clips at the collar
+                    head_cut = y1 + int(0.28 * max(1, y2 - y1))
+                    merged = sm.copy()
+                    merged[max(0, y1 - 2) : head_cut, max(0, x1) : min(w, x2)] = np.maximum(
+                        merged[max(0, y1 - 2) : head_cut, max(0, x1) : min(w, x2)],
+                        ym[max(0, y1 - 2) : head_cut, max(0, x1) : min(w, x2)],
+                    )
+                    final_masks.append(merged)
+
+        return list(zip(raw_boxes, final_masks))
 
     def _update_tracks(
         self,
@@ -330,18 +371,18 @@ class GoaldleBlurPipeline:
         for m in masks:
             union = np.maximum(union, m)
 
-        # Solid core with slightly wider dilation so limbs stay 100% opaque
-        dilate_px = max(3, int(round(0.0042 * w)))
+        # Razor-tight when SAM 2.1 is active (1px dilation only); slightly wider for YOLO-only
+        dilate_px = 1 if self.sam is not None else max(3, int(round(0.004 * w)))
         kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dilate_px * 2 + 1, dilate_px * 2 + 1))
-        binary = (union > 0.30).astype(np.uint8)
+        binary = (union > 0.45).astype(np.uint8)
         dilated = cv2.dilate(binary, kernel, iterations=1).astype(np.float32)
 
-        # Keep interior 100% opaque (1.0) and only anti-alias the very outer edge
-        feather_k = max(5, (dilate_px * 2 + 1) | 1)
+        # Keep interior 100% opaque (1.0) and only anti-alias the 1-2px outer edge
+        feather_k = 3 if self.sam is not None else max(5, (dilate_px * 2 + 1) | 1)
         soft = cv2.GaussianBlur(dilated, (feather_k, feather_k), 0)
         soft = np.maximum(dilated, soft)
 
-        # Temporal EMA smoothing to dampen remaining mask jitter
+        # Light temporal smoothing to dampen single-frame jitter
         if self.prev_union_mask is not None and self.prev_union_mask.shape == soft.shape:
             soft = np.maximum(soft, self.temporal_smooth * self.prev_union_mask)
         self.prev_union_mask = soft
