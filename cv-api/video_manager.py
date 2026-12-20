@@ -30,7 +30,7 @@ class VideoManager:
         self.media_base_url = os.environ.get("MEDIA_BASE_URL", "").rstrip("/")
         os.makedirs(self.blurred_dir, exist_ok=True)
 
-        with open(goals_db_path, "r", encoding="utf-8") as f:
+        with open(goals_db_path, "r", encoding="utf-8-sig") as f:
             self.goals_db: List[Dict[str, Any]] = json.load(f)
 
     def get_all_goals(self) -> List[Dict[str, Any]]:

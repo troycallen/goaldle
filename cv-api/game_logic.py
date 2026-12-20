@@ -34,7 +34,7 @@ class GoaldleGame:
     SESSION_TTL_SECONDS = 60 * 60 * 24  # 24 hours
 
     def __init__(self, players_db_path: str = "data/players_db.json"):
-        with open(players_db_path, "r", encoding="utf-8") as f:
+        with open(players_db_path, "r", encoding="utf-8-sig") as f:
             self.players: List[Dict[str, Any]] = json.load(f)
 
         self.video_manager = VideoManager()
