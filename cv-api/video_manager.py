@@ -27,7 +27,9 @@ class VideoManager:
         self.goals_db_path = goals_db_path
         self.goals_dir = goals_dir or os.path.join(base_dir, "goals")
         self.blurred_dir = os.path.join(self.goals_dir, "blurred")
-        self.media_base_url = os.environ.get("MEDIA_BASE_URL", "").rstrip("/")
+        self.media_base_url = os.environ.get(
+            "MEDIA_BASE_URL", "https://pub-f87376b234ca48da9ee0cdb326bce7ee.r2.dev"
+        ).rstrip("/")
         os.makedirs(self.blurred_dir, exist_ok=True)
 
         with open(goals_db_path, "r", encoding="utf-8-sig") as f:
