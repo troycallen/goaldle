@@ -185,18 +185,36 @@ class GoaldleBlurPipeline:
         self.tracks: Dict[int, TrackState] = {}
         self.next_track_id = 0
         self.prev_union_mask: Optional[np.ndarray] = None
+        self.prev_frame_small: Optional[np.ndarray] = None
 
     def reset(self) -> None:
         self.tracks.clear()
         self.next_track_id = 0
         self.prev_union_mask = None
+        self.prev_frame_small = None
+
+    def _check_scene_cut(self, frame: np.ndarray) -> bool:
+        """Reset tracking immediately on hard camera cuts (e.g. wide shot -> celebration close-up)."""
+        small = cv2.resize(frame, (160, 90), interpolation=cv2.INTER_AREA).astype(np.float32)
+        is_cut = False
+        if self.prev_frame_small is not None:
+            diff = float(np.mean(np.abs(small - self.prev_frame_small)))
+            if diff > 26.0:
+                self.tracks.clear()
+                self.prev_union_mask = None
+                is_cut = True
+        self.prev_frame_small = small
+        return is_cut
 
     def _is_on_pitch(self, frame_hsv: np.ndarray, bbox: Tuple[int, int, int, int]) -> bool:
-        """Check whether a detection's feet/lower body sit on or near green pitch grass (ignores crowd spectators)."""
+        """Check whether a detection is an on-pitch player (always keep large close-up subjects)."""
         h, w = frame_hsv.shape[:2]
         x1, y1, x2, y2 = bbox
         bh = max(1, y2 - y1)
         bw = max(1, x2 - x1)
+        # Always mask large foreground/close-up players (e.g. celebrations, tight replays)
+        if (bw * bh) >= 0.035 * (w * h):
+            return True
         # Sample a small band around the feet/lower legs
         rx1 = max(0, x1 - int(0.4 * bw))
         rx2 = min(w, x2 + int(0.4 * bw))
@@ -273,13 +291,18 @@ class GoaldleBlurPipeline:
             if len(sam_masks_list) == len(raw_boxes):
                 final_masks = []
                 for (x1, y1, x2, y2), ym, sm in zip(raw_boxes, yolo_masks, sam_masks_list):
-                    # Preserve full head/shoulders from YOLO-seg so SAM never clips at the collar
-                    head_cut = y1 + int(0.28 * max(1, y2 - y1))
-                    merged = sm.copy()
-                    merged[max(0, y1 - 2) : head_cut, max(0, x1) : min(w, x2)] = np.maximum(
-                        merged[max(0, y1 - 2) : head_cut, max(0, x1) : min(w, x2)],
-                        ym[max(0, y1 - 2) : head_cut, max(0, x1) : min(w, x2)],
-                    )
+                    box_area_ratio = ((x2 - x1) * (y2 - y1)) / float(max(1, h * w))
+                    if box_area_ratio >= 0.025:
+                        # On close-up players, union SAM + YOLO so SAM never leaves jersey/torso holes
+                        merged = np.maximum(sm, ym)
+                    else:
+                        # On wide shots, keep SAM's razor-sharp limbs + YOLO's head/shoulders
+                        head_cut = y1 + int(0.28 * max(1, y2 - y1))
+                        merged = sm.copy()
+                        merged[max(0, y1 - 2) : head_cut, max(0, x1) : min(w, x2)] = np.maximum(
+                            merged[max(0, y1 - 2) : head_cut, max(0, x1) : min(w, x2)],
+                            ym[max(0, y1 - 2) : head_cut, max(0, x1) : min(w, x2)],
+                        )
                     final_masks.append(merged)
 
         return list(zip(raw_boxes, final_masks))
@@ -397,13 +420,19 @@ class GoaldleBlurPipeline:
         h, w = frame.shape[:2]
         out = frame.astype(np.float32)
 
+        # 1. Apply heavy blur over detected scoreboards / broadcast overlays FIRST
+        if hud_mask is not None and hud_mask.max() > 0.01:
+            hud_blur_k = max(31, (int(0.05 * w) | 1))
+            hud_blurred = cv2.GaussianBlur(frame, (hud_blur_k, hud_blur_k), 0).astype(np.float32)
+            h3 = hud_mask[:, :, None]
+            out = out * (1.0 - h3) + hud_blurred * h3
+
+        # 2. Composite player silhouettes ON TOP so heads crossing the top HUD band stay cleanly masked
         if player_mask.max() > 0.01:
-            # Desaturate first so kit colors NEVER bleed through
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             gray_bgr = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
 
             if self.style == "silhouette":
-                # 100% opaque matte charcoal silhouette — zero bleed-through
                 fill = np.full_like(out, (26.0, 26.0, 28.0))
             elif self.style == "pixelate":
                 block = max(10, w // 64)
@@ -415,13 +444,6 @@ class GoaldleBlurPipeline:
 
             m3 = player_mask[:, :, None]
             out = out * (1.0 - m3) + fill * m3
-
-        # Apply heavy blur over detected scoreboards / broadcast overlays
-        if hud_mask is not None and hud_mask.max() > 0.01:
-            hud_blur_k = max(31, (int(0.05 * w) | 1))
-            hud_blurred = cv2.GaussianBlur(frame, (hud_blur_k, hud_blur_k), 0).astype(np.float32)
-            h3 = hud_mask[:, :, None]
-            out = out * (1.0 - h3) + hud_blurred * h3
 
         return np.clip(out, 0, 255).astype(np.uint8)
 
@@ -484,6 +506,7 @@ class GoaldleBlurPipeline:
                 if frame.shape[1] != out_w or frame.shape[0] != out_h:
                     frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
 
+                self._check_scene_cut(frame)
                 detections = self._detect(frame)
                 masks = self._update_tracks(detections, (out_h, out_w))
                 union_mask = self._build_union_mask(masks, (out_h, out_w))
