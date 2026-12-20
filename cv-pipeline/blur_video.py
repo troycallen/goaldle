@@ -330,15 +330,16 @@ class GoaldleBlurPipeline:
         for m in masks:
             union = np.maximum(union, m)
 
-        # Tighter dilation so silhouettes stay body-shaped rather than puffy
-        dilate_px = max(2, int(round(0.0028 * w)))
+        # Solid core with slightly wider dilation so limbs stay 100% opaque
+        dilate_px = max(3, int(round(0.0042 * w)))
         kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dilate_px * 2 + 1, dilate_px * 2 + 1))
-        binary = (union > 0.35).astype(np.uint8)
+        binary = (union > 0.30).astype(np.uint8)
         dilated = cv2.dilate(binary, kernel, iterations=1).astype(np.float32)
 
-        # Crisp feathered edges
+        # Keep interior 100% opaque (1.0) and only anti-alias the very outer edge
         feather_k = max(5, (dilate_px * 2 + 1) | 1)
         soft = cv2.GaussianBlur(dilated, (feather_k, feather_k), 0)
+        soft = np.maximum(dilated, soft)
 
         # Temporal EMA smoothing to dampen remaining mask jitter
         if self.prev_union_mask is not None and self.prev_union_mask.shape == soft.shape:
@@ -361,11 +362,8 @@ class GoaldleBlurPipeline:
             gray_bgr = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
 
             if self.style == "silhouette":
-                # Frosted charcoal silhouette: retains subtle lighting/depth without kit color or face/number
-                blur_k = max(31, (int(0.045 * w) | 1))
-                blurred_gray = cv2.GaussianBlur(gray_bgr, (blur_k, blur_k), 0).astype(np.float32)
-                charcoal = np.full_like(blurred_gray, (42.0, 40.0, 38.0))
-                fill = 0.30 * blurred_gray + 0.70 * charcoal
+                # 100% opaque matte charcoal silhouette — zero bleed-through
+                fill = np.full_like(out, (26.0, 26.0, 28.0))
             elif self.style == "pixelate":
                 block = max(10, w // 64)
                 small = cv2.resize(gray_bgr, (max(1, w // block), max(1, h // block)), interpolation=cv2.INTER_AREA)
