@@ -1351,8 +1351,9 @@
         // Modal functionality (binds BOTH header and footer triggers)
         function initializeModal() {
             const modal = document.getElementById('howToPlayModal');
+            if (!modal) return;
             const triggers = document.querySelectorAll('.how-to-play-trigger');
-            const closeBtn = document.querySelector('.close');
+            const closeBtn = modal.querySelector('.close');
 
             triggers.forEach(trigger => {
                 trigger.addEventListener('click', function(e) {
@@ -1361,9 +1362,11 @@
                 });
             });
 
-            closeBtn.addEventListener('click', function() {
-                modal.style.display = 'none';
-            });
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function() {
+                    modal.style.display = 'none';
+                });
+            }
 
             window.addEventListener('click', function(e) {
                 if (e.target === modal) {
@@ -1423,7 +1426,11 @@
             await startNewGame('daily');
         }
 
-        initialize();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initialize);
+        } else {
+            initialize();
+        }
     </script>
 
     <!-- How to Play Modal -->
