@@ -46,7 +46,14 @@ coverage/
 next-env.d.ts
 
 # Python
+# Large media & model weights (keep out of Git; process via cv-pipeline/)
+*.pt
+cv-api/goals/**/*.mp4
+cv-api/goals/*.mp4
 __pycache__/
+*.pyc
+.venv/
+
 *.py[cod]
 *$py.class
 *.so
