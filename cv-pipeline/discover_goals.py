@@ -1,13 +1,22 @@
 """
-Goaldle Automatic Goal Discovery CLI
+Goaldle Automatic Goal Discovery CLI (YouTube Official League Feeds + yt-dlp)
 
-Fetches top-upvoted recent goal clips from r/soccer (no API key needed),
+Pulls recent short-form goal clips from official football league YouTube RSS
+feeds (zero API keys, never blocked) or any YouTube playlist/search via yt-dlp,
 matches the scorer against `cv-api/data/players_db.json`, and appends new
-candidates directly to `cv-pipeline/goal_queue.csv` so you never have to
-manually search for or download goal videos.
+candidates directly into `cv-pipeline/goal_queue.csv`.
 
 Usage:
-  python cv-pipeline/discover_goals.py --timeframe week --limit 25
+  # Scan official league YouTube feeds (Premier League, Bundesliga, MLS, etc.):
+  python cv-pipeline/discover_goals.py
+
+  # Or search YouTube for iconic goal shorts for players in players_db.json:
+  python cv-pipeline/discover_goals.py --search "Premier League iconic goal" --limit 30
+
+  # Or pull from any YouTube playlist URL:
+  python cv-pipeline/discover_goals.py --playlist "https://www.youtube.com/playlist?list=..."
+
+  # Then batch-download, SAM 2.1 blur, QA & upload:
   python cv-pipeline/ingest_goal.py --batch-queue --upload-r2
 """
 
@@ -17,7 +26,10 @@ import argparse
 import csv
 import json
 import re
+import shutil
+import subprocess
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Dict, List, Optional, Set
 
@@ -26,27 +38,56 @@ PLAYERS_DB_PATH = REPO_ROOT / "cv-api" / "data" / "players_db.json"
 GOALS_DB_PATH = REPO_ROOT / "cv-api" / "data" / "goals_db.json"
 DEFAULT_QUEUE_PATH = Path(__file__).resolve().parent / "goal_queue.csv"
 
-# Video hosts that yt-dlp reliably handles
-SUPPORTED_DOMAINS = (
-    "streamin.",
-    "streamff.",
-    "streamable.com",
-    "dubz.",
-    "v.redd.it",
-    "youtube.com",
-    "youtu.be",
-    "clippituser.tv",
-    "caulse.com",
+# Official football league YouTube channels (public Atom RSS feeds)
+LEAGUE_CHANNELS: Dict[str, str] = {
+    "Premier League": "UCG5qGWdu8nIRZqJ_GgDwQ-w",
+    "Bundesliga": "UC6UL29enLNe4mqwTfAyeNuw",
+    "MLS": "UCSZbXT5TLLW_i-5W8FZpFsg",
+    "Serie A": "UCBJeMCIeLQos7wacox4hmLQ",
+    "La Liga": "UCTv-Xahzll3Y1d7qX-0J19A",
+    "Ligue 1": "UCQsH5XtqOWoT3qLyOEfzfBg",
+}
+
+# Skip non-goal chatter (press conferences, podcasts, FPL, parades)
+SKIP_KEYWORDS = (
+    "press conference",
+    "interview",
+    "podcast",
+    "fpl",
+    "deadline",
+    "parade",
+    "reacts to",
+    "reaction",
+    "training",
+    "unboxing",
+    "behind the scenes",
+    "live",
 )
 
-# Matches r/soccer goal titles like "Arsenal [2] - 1 Chelsea - Bukayo Saka 67'"
-GOAL_SCORE_PATTERN = re.compile(r"\[\d+\]")
+GOAL_HINT_KEYWORDS = (
+    "goal",
+    "strike",
+    "volley",
+    "free kick",
+    "free-kick",
+    "screamer",
+    "golazo",
+    "banger",
+    "finish",
+    "winner",
+    "curler",
+    "bicycle",
+    "chip",
+    "hat-trick",
+    "hat trick",
+    "lob",
+    "rocket",
+)
 
 
 def load_player_names() -> List[str]:
-    with open(PLAYERS_DB_PATH, "r", encoding="utf-8") as f:
+    with open(PLAYERS_DB_PATH, "r", encoding="utf-8-sig") as f:
         players = json.load(f)
-    # Sort longest-first so full names match before shorter surnames
     return sorted([p["name"] for p in players], key=len, reverse=True)
 
 
@@ -55,7 +96,6 @@ def match_scorer_in_title(title: str, player_names: List[str]) -> Optional[str]:
     for full_name in player_names:
         if full_name.lower() in title_lower:
             return full_name
-    # Fallback: match unique last name (5+ chars to avoid false positives)
     for full_name in player_names:
         parts = full_name.split()
         if len(parts) >= 2 and len(parts[-1]) >= 5:
@@ -65,15 +105,50 @@ def match_scorer_in_title(title: str, player_names: List[str]) -> Optional[str]:
     return None
 
 
-def fetch_reddit_goals(timeframe: str = "week", limit: int = 50) -> List[Dict]:
-    url = f"https://www.reddit.com/r/soccer/top.json?t={timeframe}&limit={min(limit, 100)}"
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "GoaldleDiscoveryBot/2.0 (personal project)"},
-    )
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    return [child["data"] for child in data.get("data", {}).get("children", [])]
+def fetch_league_rss_entries() -> List[Dict[str, str]]:
+    ns = {"atom": "http://www.w3.org/2005/Atom"}
+    items: List[Dict[str, str]] = []
+    for league, channel_id in LEAGUE_CHANNELS.items():
+        rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
+        try:
+            xml_bytes = urllib.request.urlopen(rss_url, timeout=12).read()
+            root = ET.fromstring(xml_bytes)
+            for entry in root.findall("atom:entry", ns):
+                title_el = entry.find("atom:title", ns)
+                link_el = entry.find("atom:link", ns)
+                if title_el is not None and link_el is not None:
+                    items.append(
+                        {
+                            "source": league,
+                            "title": (title_el.text or "").strip(),
+                            "url": link_el.attrib.get("href", "").strip(),
+                        }
+                    )
+        except Exception as exc:
+            print(f"  [warn] {league} feed skipped: {exc}")
+    return items
+
+
+def fetch_ytdlp_entries(target: str, limit: int = 30) -> List[Dict[str, str]]:
+    yt_dlp = shutil.which("yt-dlp")
+    if not yt_dlp:
+        raise RuntimeError("yt-dlp not found. Install with: pip install yt-dlp")
+    cmd = [yt_dlp, "--flat-playlist", "--dump-single-json", "--playlist-end", str(limit), target]
+    res = subprocess.run(cmd, check=True, capture_output=True, text=True)
+    data = json.loads(res.stdout)
+    entries = data.get("entries") or []
+    items: List[Dict[str, str]] = []
+    for e in entries:
+        vid_id = e.get("id")
+        url = e.get("webpage_url") or e.get("url") or (f"https://www.youtube.com/watch?v={vid_id}" if vid_id else "")
+        title = (e.get("title") or "").strip()
+        duration = e.get("duration")
+        # Prefer short clips (<= 60s) when duration metadata is present
+        if duration and duration > 75:
+            continue
+        if url and title:
+            items.append({"source": "yt-dlp", "title": title, "url": url})
+    return items
 
 
 def load_existing_urls(queue_path: Path) -> Set[str]:
@@ -84,7 +159,7 @@ def load_existing_urls(queue_path: Path) -> Set[str]:
                 if row.get("url"):
                     seen.add(row["url"].strip())
     if GOALS_DB_PATH.exists():
-        with open(GOALS_DB_PATH, "r", encoding="utf-8") as f:
+        with open(GOALS_DB_PATH, "r", encoding="utf-8-sig") as f:
             for g in json.load(f):
                 if g.get("source_url"):
                     seen.add(g["source_url"].strip())
@@ -93,10 +168,11 @@ def load_existing_urls(queue_path: Path) -> Set[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Auto-discover goal clips into goal_queue.csv")
-    parser.add_argument("--timeframe", choices=["day", "week", "month", "year"], default="week")
-    parser.add_argument("--limit", type=int, default=60, help="Number of top r/soccer posts to scan")
-    parser.add_argument("--min-upvotes", type=int, default=150, help="Minimum upvotes to include")
+    parser.add_argument("--search", help="Optional YouTube search query (e.g. 'Premier League goal shorts')")
+    parser.add_argument("--playlist", help="Optional YouTube playlist URL to scan")
+    parser.add_argument("--limit", type=int, default=30, help="Max videos to scan for --search/--playlist")
     parser.add_argument("--max-duration", type=str, default="0:12", help="Default clip end trim (e.g. 0:12)")
+    parser.add_argument("--shorts-only", action="store_true", help="Only include YouTube Shorts URLs")
     parser.add_argument("--queue", default=str(DEFAULT_QUEUE_PATH), help="Output CSV queue path")
     args = parser.parse_args()
 
@@ -104,24 +180,36 @@ def main() -> None:
     player_names = load_player_names()
     seen_urls = load_existing_urls(queue_path)
 
-    print(f"Scanning top {args.limit} r/soccer posts ({args.timeframe})...")
-    posts = fetch_reddit_goals(timeframe=args.timeframe, limit=args.limit)
+    if args.playlist:
+        print(f"Scanning YouTube playlist ({args.limit} max)...")
+        entries = fetch_ytdlp_entries(args.playlist, limit=args.limit)
+    elif args.search:
+        print(f"Searching YouTube for '{args.search}' ({args.limit} max)...")
+        entries = fetch_ytdlp_entries(f"ytsearch{args.limit}:{args.search}", limit=args.limit)
+    else:
+        print(f"Scanning {len(LEAGUE_CHANNELS)} official football league YouTube feeds...")
+        entries = fetch_league_rss_entries()
 
     new_rows = []
-    for post in posts:
-        title = post.get("title", "")
-        url = (post.get("url_overridden_by_dest") or post.get("url") or "").strip()
-        score = int(post.get("score", 0))
+    for item in entries:
+        title = item["title"]
+        url = item["url"]
+        title_lower = title.lower()
 
-        if score < args.min_upvotes or not url or url in seen_urls:
+        if not url or url in seen_urls:
             continue
-        if not GOAL_SCORE_PATTERN.search(title):
+        if args.shorts_only and "/shorts/" not in url:
             continue
-        if not any(domain in url.lower() for domain in SUPPORTED_DOMAINS):
+        if any(bad in title_lower for bad in SKIP_KEYWORDS):
             continue
 
         scorer = match_scorer_in_title(title, player_names)
         if not scorer:
+            continue
+
+        is_short = "/shorts/" in url
+        has_goal_word = any(kw in title_lower for kw in GOAL_HINT_KEYWORDS)
+        if not (is_short or has_goal_word):
             continue
 
         seen_urls.add(url)
@@ -132,22 +220,21 @@ def main() -> None:
                 "end": args.max_duration,
                 "scorer": scorer,
                 "scheduled_date": "",
-                "source_title": title[:120],
-                "upvotes": score,
+                "source_title": f"[{item['source']}] {title}"[:120],
             }
         )
 
     file_exists = queue_path.exists()
-    fieldnames = ["url", "start", "end", "scorer", "scheduled_date", "source_title", "upvotes"]
+    fieldnames = ["url", "start", "end", "scorer", "scheduled_date", "source_title"]
     with open(queue_path, "a", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         if not file_exists:
             writer.writeheader()
         writer.writerows(new_rows)
 
-    print(f"Added {len(new_rows)} new goal candidates to {queue_path}")
+    print(f"Added {len(new_rows)} new goal candidate(s) to {queue_path}")
     for row in new_rows:
-        print(f"  + [{row['upvotes']}↑] {row['scorer']}: {row['source_title']}")
+        print(f"  + {row['scorer']}: {row['source_title']} -> {row['url']}")
 
 
 if __name__ == "__main__":
