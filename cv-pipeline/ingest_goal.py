@@ -388,7 +388,12 @@ def main() -> None:
     parser.add_argument("--approve", nargs="+", metavar="ID", help="Approve draft goal ID(s) for live play")
     parser.add_argument("--approve-all-drafts", action="store_true", help="Approve all current draft goals")
     parser.add_argument("--model", default="yolo11x-seg.pt", help="YOLO segmentation model")
-    parser.add_argument("--style", choices=["silhouette", "pixelate", "blur"], default="silhouette")
+    parser.add_argument("--sam3", action="store_true", help="Use Meta SAM 3 VideoSemanticPredictor")
+    parser.add_argument(
+        "--style",
+        choices=["frosted_glass", "frosted_white", "shaded_silhouette", "fine_mosaic", "silhouette", "pixelate", "blur"],
+        default="frosted_glass",
+    )
     parser.add_argument("--keep-audio", action="store_true", help="Keep audio in blurred clip")
     parser.add_argument("--no-hud-mask", action="store_true", help="Disable automatic scoreboard masking")
     parser.add_argument("--upload-r2", action="store_true", help="Require uploading clips to Cloudflare R2")
@@ -409,6 +414,7 @@ def main() -> None:
 
     pipeline = GoaldleBlurPipeline(
         model_name=args.model,
+        use_sam3=args.sam3,
         style=args.style,
         mask_hud=not args.no_hud_mask,
     )

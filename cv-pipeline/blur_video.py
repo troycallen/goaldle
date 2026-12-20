@@ -161,9 +161,11 @@ class GoaldleBlurPipeline:
         self,
         model_name: str = "yolo11x-seg.pt",
         sam_model: Optional[str] = "sam2.1_b.pt",
+        use_sam3: bool = False,
+        sam3_model: str = "sam3.pt",
         conf: float = 0.18,
         imgsz: int = 1280,
-        style: str = "silhouette",
+        style: str = "frosted_glass",
         max_hold_frames: int = 4,
         temporal_smooth: float = 0.22,
         mask_hud: bool = True,
@@ -173,8 +175,10 @@ class GoaldleBlurPipeline:
 
         self.device = 0 if torch.cuda.is_available() else "cpu"
         self.use_half = torch.cuda.is_available()
-        self.model = YOLO(model_name)
-        self.sam = SAM(sam_model) if sam_model else None
+        self.use_sam3 = use_sam3
+        self.sam3_model = sam3_model
+        self.model = None if use_sam3 else YOLO(model_name)
+        self.sam = None if use_sam3 else (SAM(sam_model) if sam_model else None)
         self.conf = conf
         self.imgsz = imgsz
         self.style = style
@@ -427,23 +431,48 @@ class GoaldleBlurPipeline:
             h3 = hud_mask[:, :, None]
             out = out * (1.0 - h3) + hud_blurred * h3
 
-        # 2. Composite player silhouettes ON TOP so heads crossing the top HUD band stay cleanly masked
+        # 2. Composite player masks ON TOP so heads crossing the top HUD band stay cleanly masked
         if player_mask.max() > 0.01:
-            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            gray_bgr = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
+            gray_bgr = np.repeat(gray[:, :, None], 3, axis=2)
 
-            if self.style == "silhouette":
-                fill = np.full_like(out, (26.0, 26.0, 28.0))
-            elif self.style == "pixelate":
-                block = max(10, w // 64)
-                small = cv2.resize(gray_bgr, (max(1, w // block), max(1, h // block)), interpolation=cv2.INTER_AREA)
+            if self.style == "frosted_glass":
+                # Premier League / BatterUp broadcast look: heavy desaturated frost + crisp 1px rim
+                blur_k = max(25, (int(0.032 * w) | 1))
+                blurred = cv2.GaussianBlur(gray_bgr, (blur_k, blur_k), 0)
+                frost = np.full_like(out, (155.0, 150.0, 145.0))
+                fill = 0.58 * blurred + 0.42 * frost
+            elif self.style == "frosted_white":
+                # EA FC / Premier League teaser bright frosted-white silhouette
+                lum = cv2.GaussianBlur(gray, (7, 7), 0)
+                norm = (lum - lum.min()) / max(1.0, (lum.max() - lum.min()))
+                bright = 212.0 + norm * 32.0
+                fill = np.stack([bright, bright * 0.99, bright * 0.98], axis=2)
+            elif self.style == "shaded_silhouette":
+                # 3D depth-preserving dark charcoal silhouette (zero kit color, keeps body folds)
+                lum = cv2.GaussianBlur(gray, (5, 5), 0)
+                norm = (lum - lum.min()) / max(1.0, (lum.max() - lum.min()))
+                shaded = 22.0 + norm * 52.0
+                fill = np.stack([shaded * 0.96, shaded * 0.98, shaded * 1.04], axis=2)
+            elif self.style in ("fine_mosaic", "pixelate"):
+                block = max(6, w // 110)
+                small = cv2.resize(gray_bgr.astype(np.uint8), (max(1, w // block), max(1, h // block)), interpolation=cv2.INTER_AREA)
                 fill = cv2.resize(small, (w, h), interpolation=cv2.INTER_NEAREST).astype(np.float32)
-            else:  # "blur"
+            elif self.style == "blur":
                 blur_k = max(41, (int(0.06 * w) | 1))
                 fill = cv2.GaussianBlur(gray_bgr, (blur_k, blur_k), 0).astype(np.float32)
+            else:  # "silhouette" / solid charcoal
+                fill = np.full_like(out, (26.0, 26.0, 28.0))
 
             m3 = player_mask[:, :, None]
             out = out * (1.0 - m3) + fill * m3
+
+            if self.style in ("frosted_glass", "frosted_white"):
+                bin_m = (player_mask > 0.5).astype(np.uint8)
+                edge = cv2.morphologyEx(bin_m, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)).astype(np.float32)
+                rim_color = (235.0, 235.0, 240.0) if self.style == "frosted_glass" else (70.0, 75.0, 80.0)
+                e3 = (edge * 0.45)[:, :, None]
+                out = out * (1.0 - e3) + np.array(rim_color, dtype=np.float32) * e3
 
         return np.clip(out, 0, 255).astype(np.uint8)
 
@@ -499,29 +528,66 @@ class GoaldleBlurPipeline:
 
         frame_idx = 0
         try:
-            while True:
-                ok, frame = cap.read()
-                if not ok:
-                    break
-                if frame.shape[1] != out_w or frame.shape[0] != out_h:
-                    frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
+            if self.use_sam3:
+                from ultralytics.models.sam import SAM3VideoSemanticPredictor
 
-                self._check_scene_cut(frame)
-                detections = self._detect(frame)
-                masks = self._update_tracks(detections, (out_h, out_w))
-                union_mask = self._build_union_mask(masks, (out_h, out_w))
-                if union_mask.max() < 0.05:
-                    empty_mask_frames += 1
+                overrides = dict(
+                    conf=self.conf,
+                    task="segment",
+                    mode="predict",
+                    imgsz=1024,
+                    model=self.sam3_model,
+                    device=self.device,
+                    verbose=False,
+                    save=False,
+                )
+                sam3_pred = SAM3VideoSemanticPredictor(overrides=overrides)
+                stream = sam3_pred(source=input_path, text=["soccer player", "goalkeeper", "referee"], stream=True)
+                for res in stream:
+                    frame = res.orig_img
+                    if frame.shape[1] != out_w or frame.shape[0] != out_h:
+                        frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
+                    masks_list: List[np.ndarray] = []
+                    if res.masks is not None:
+                        for m in res.masks.data.cpu().numpy():
+                            mf = m.astype(np.float32)
+                            if mf.shape != (out_h, out_w):
+                                mf = cv2.resize(mf, (out_w, out_h), interpolation=cv2.INTER_LINEAR)
+                            masks_list.append(mf)
+                    union_mask = self._build_union_mask(masks_list, (out_h, out_w))
+                    if union_mask.max() < 0.05:
+                        empty_mask_frames += 1
+                    processed = self._anonymize_frame(frame, union_mask, hud_mask)
+                    writer.write(processed)
+                    if frame_idx in qa_indices:
+                        qa_pairs.append((frame.copy(), processed.copy()))
+                    frame_idx += 1
+                    if frame_idx % 30 == 0 or frame_idx == total_frames:
+                        print(f"  [{frame_idx}/{total_frames or '?'}] sam3_masks={len(masks_list)}")
+            else:
+                while True:
+                    ok, frame = cap.read()
+                    if not ok:
+                        break
+                    if frame.shape[1] != out_w or frame.shape[0] != out_h:
+                        frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
 
-                processed = self._anonymize_frame(frame, union_mask, hud_mask)
-                writer.write(processed)
+                    self._check_scene_cut(frame)
+                    detections = self._detect(frame)
+                    masks = self._update_tracks(detections, (out_h, out_w))
+                    union_mask = self._build_union_mask(masks, (out_h, out_w))
+                    if union_mask.max() < 0.05:
+                        empty_mask_frames += 1
 
-                if frame_idx in qa_indices:
-                    qa_pairs.append((frame.copy(), processed.copy()))
+                    processed = self._anonymize_frame(frame, union_mask, hud_mask)
+                    writer.write(processed)
 
-                frame_idx += 1
-                if frame_idx % 30 == 0 or frame_idx == total_frames:
-                    print(f"  [{frame_idx}/{total_frames or '?'}] active_tracks={len(self.tracks)}")
+                    if frame_idx in qa_indices:
+                        qa_pairs.append((frame.copy(), processed.copy()))
+
+                    frame_idx += 1
+                    if frame_idx % 30 == 0 or frame_idx == total_frames:
+                        print(f"  [{frame_idx}/{total_frames or '?'}] active_tracks={len(self.tracks)}")
         finally:
             cap.release()
             writer.release()
@@ -621,7 +687,12 @@ def main() -> None:
     parser.add_argument("input", help="Input video path (.mp4)")
     parser.add_argument("output", help="Output blurred video path (.mp4)")
     parser.add_argument("--model", default="yolo11x-seg.pt", help="YOLO segmentation model (default: yolo11x-seg.pt)")
-    parser.add_argument("--style", choices=["silhouette", "pixelate", "blur"], default="silhouette")
+    parser.add_argument("--sam3", action="store_true", help="Use Meta SAM 3 VideoSemanticPredictor (requires HF sam3 weights)")
+    parser.add_argument(
+        "--style",
+        choices=["frosted_glass", "frosted_white", "shaded_silhouette", "fine_mosaic", "silhouette", "pixelate", "blur"],
+        default="frosted_glass",
+    )
     parser.add_argument("--conf", type=float, default=0.18, help="Detection confidence threshold")
     parser.add_argument("--imgsz", type=int, default=1280, help="Inference image size")
     parser.add_argument("--max-height", type=int, default=720, help="Max output video height")
@@ -632,6 +703,7 @@ def main() -> None:
 
     pipeline = GoaldleBlurPipeline(
         model_name=args.model,
+        use_sam3=args.sam3,
         conf=args.conf,
         imgsz=args.imgsz,
         style=args.style,
