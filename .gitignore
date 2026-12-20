@@ -80,3 +80,10 @@ runs/
 wandb/
 *.weights
 *.cfg
+
+# Local secrets & QA artifacts
+.env
+cv-pipeline/.env
+cv-pipeline/qa_previews/
+cv-pipeline/goal_queue.csv
+

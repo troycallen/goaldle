@@ -3,78 +3,121 @@
     "id": "1",
     "original_video": "cv-api/goals/drogba.mp4",
     "blurred_video": "cv-api/goals/blurred/drogba_blurred.mp4",
-    "scorer": "Didier Drogba"
+    "scorer": "Didier Drogba",
+    "original_key": "drogba.mp4",
+    "blurred_key": "blurred/drogba_blurred.mp4"
   },
   {
     "id": "2",
     "original_video": "cv-api/goals/messi.mp4",
     "blurred_video": "cv-api/goals/blurred/messi_blurred.mp4",
-    "scorer": "Lionel Messi"
+    "scorer": "Lionel Messi",
+    "original_key": "messi.mp4",
+    "blurred_key": "blurred/messi_blurred.mp4"
   },
   {
     "id": "3",
     "original_video": "cv-api/goals/salah.mp4",
     "blurred_video": "cv-api/goals/blurred/salah_blurred.mp4",
-    "scorer": "Mohamed Salah"
+    "scorer": "Mohamed Salah",
+    "original_key": "salah.mp4",
+    "blurred_key": "blurred/salah_blurred.mp4"
   },
   {
     "id": "4",
     "original_video": "cv-api/goals/son.mp4",
     "blurred_video": "cv-api/goals/blurred/son_blurred.mp4",
-    "scorer": "Son Heung-min"
+    "scorer": "Son Heung-min",
+    "original_key": "son.mp4",
+    "blurred_key": "blurred/son_blurred.mp4"
   },
   {
     "id": "5",
     "original_video": "cv-api/goals/tatsuya_ito.mp4",
     "blurred_video": "cv-api/goals/blurred/tatsuya_ito_blurred.mp4",
-    "scorer": "Tatsuya Ito"
+    "scorer": "Tatsuya Ito",
+    "original_key": "tatsuya_ito.mp4",
+    "blurred_key": "blurred/tatsuya_ito_blurred.mp4"
   },
   {
     "id": "6",
     "original_video": "cv-api/goals/balotelli.mp4",
     "blurred_video": "cv-api/goals/blurred/balotelli_blurred.mp4",
-    "scorer": "Mario Balotelli"
+    "scorer": "Mario Balotelli",
+    "original_key": "balotelli.mp4",
+    "blurred_key": "blurred/balotelli_blurred.mp4"
   },
   {
     "id": "7",
     "original_video": "cv-api/goals/edman.mp4",
     "blurred_video": "cv-api/goals/blurred/edman_blurred.mp4",
-    "scorer": "Erik Edman"
+    "scorer": "Erik Edman",
+    "original_key": "edman.mp4",
+    "blurred_key": "blurred/edman_blurred.mp4"
   },
   {
     "id": "8",
     "original_video": "cv-api/goals/maicon.mp4",
     "blurred_video": "cv-api/goals/blurred/maicon_blurred.mp4",
-    "scorer": "Maicon"
+    "scorer": "Maicon",
+    "original_key": "maicon.mp4",
+    "blurred_key": "blurred/maicon_blurred.mp4"
   },
   {
     "id": "9",
     "original_video": "cv-api/goals/messi_2.mp4",
     "blurred_video": "cv-api/goals/blurred/messi_2_blurred.mp4",
-    "scorer": "Lionel Messi"
+    "scorer": "Lionel Messi",
+    "original_key": "messi_2.mp4",
+    "blurred_key": "blurred/messi_2_blurred.mp4"
   },
   {
     "id": "10",
     "original_video": "cv-api/goals/palacio.mp4",
     "blurred_video": "cv-api/goals/blurred/palacio_blurred.mp4",
-    "scorer": "Nelson Palacio"
+    "scorer": "Nelson Palacio",
+    "original_key": "palacio.mp4",
+    "blurred_key": "blurred/palacio_blurred.mp4"
   },
   {
     "id": "11",
     "original_video": "cv-api/goals/payet.mp4",
     "blurred_video": "cv-api/goals/blurred/payet_blurred.mp4",
-    "scorer": "Dimitri Payet"
+    "scorer": "Dimitri Payet",
+    "original_key": "payet.mp4",
+    "blurred_key": "blurred/payet_blurred.mp4"
   },
   {
     "id": "12",
     "original_video": "cv-api/goals/van-Nistelrooy.mp4",
     "blurred_video": "cv-api/goals/blurred/van-Nistelrooy_blurred.mp4",
-    "scorer": "Ruud van Nistelrooy"
+    "scorer": "Ruud van Nistelrooy",
+    "original_key": "van-Nistelrooy.mp4",
+    "blurred_key": "blurred/van-Nistelrooy_blurred.mp4"
   },
   {
     "id": "13",
     "original_video": "cv-api/goals/ward-prowse.mp4",
     "blurred_video": "cv-api/goals/blurred/ward-prowse_blurred.mp4",
-    "scorer": "James Ward-Prowse"
+    "scorer": "James Ward-Prowse",
+    "original_key": "ward-prowse.mp4",
+    "blurred_key": "blurred/ward-prowse_blurred.mp4"
+  },
+  {
+    "uuid": "ff89d5d11a90",
+    "original_video": "cv-api/goals/originals/ff89d5d11a90.mp4",
+    "blurred_video": "cv-api/goals/blurred/ff89d5d11a90.mp4",
+    "original_key": "originals/ff89d5d11a90.mp4",
+    "blurred_key": "blurred/ff89d5d11a90.mp4",
+    "scorer": "Christopher Nkunku",
+    "status": "approved",
+    "scheduled_date": "2026-12-21",
+    "qa_sheet": "cv-pipeline/qa_previews/ff89d5d11a90_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-20",
+    "source_url": "https://www.youtube.com/shorts/gsQGsF1-k9s",
+    "id": "14"
   }
 ]
