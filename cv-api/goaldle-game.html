@@ -926,7 +926,8 @@
                         <div class="recap-answer-value" id="recapAnswerPlayer">Unknown Player</div>
                     </div>
                     <div class="recap-actions">
-                        <button id="playAgainBtn" class="btn">Play Another Goal →</button>
+                        <button id="shareResultBtn" class="btn">Share Result 📋</button>
+                        <button id="playAgainBtn" class="btn" style="background: #2d3748; color: #ffeb3b; border-color: #ffeb3b;">Practice Mode →</button>
                     </div>
                 </div>
                 
@@ -1026,6 +1027,7 @@
         const recapTime = document.getElementById('recapTime');
         const recapAnswerPlayer = document.getElementById('recapAnswerPlayer');
         const playAgainBtn = document.getElementById('playAgainBtn');
+        const shareResultBtn = document.getElementById('shareResultBtn');
         const modeBadge = document.getElementById('modeBadge');
 
         // API configuration
@@ -1034,10 +1036,60 @@
         let availablePlayers = [];
         let currentSessionId = null;
         let currentGoalId = null;
+        let currentMode = 'daily';
+        let currentDateKey = null;
         let currentGuesses = [];
+        let currentGuessResults = [];
         let currentGuessRow = 0;
         let gameStartTime = null;
         let activeSuggestionIndex = -1;
+
+        const DAILY_STORAGE_PREFIX = 'goaldle_daily_v2_';
+        const STREAK_STORAGE_KEY = 'goaldle_streak_v2';
+
+        function loadDailySave(dateKey) {
+            try {
+                const raw = localStorage.getItem(DAILY_STORAGE_PREFIX + dateKey);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function saveDailyProgress(dateKey, data) {
+            if (currentMode !== 'daily' || !dateKey) return;
+            try {
+                localStorage.setItem(DAILY_STORAGE_PREFIX + dateKey, JSON.stringify(data));
+            } catch {}
+        }
+
+        function updateDailyStreak(dateKey, isWinner) {
+            if (currentMode !== 'daily' || !dateKey) return;
+            try {
+                const raw = localStorage.getItem(STREAK_STORAGE_KEY);
+                const st = raw ? JSON.parse(raw) : { streak: 0, lastDate: null };
+                if (st.lastDate === dateKey) return;
+                if (isWinner) {
+                    const prev = new Date(dateKey + 'T00:00:00Z');
+                    prev.setUTCDate(prev.getUTCDate() - 1);
+                    const yesterday = prev.toISOString().slice(0, 10);
+                    st.streak = (st.lastDate === yesterday) ? (st.streak + 1) : 1;
+                } else {
+                    st.streak = 0;
+                }
+                st.lastDate = dateKey;
+                localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(st));
+            } catch {}
+        }
+
+        function buildShareText() {
+            const label = currentMode === 'daily' && currentDateKey ? `Goaldle ${currentDateKey}` : 'Goaldle Practice';
+            const score = recapResult.textContent === '✅' ? `${currentGuessResults.length}/6` : 'X/6';
+            const rows = currentGuessResults.map(gr =>
+                gr.comparisons.map(c => c.status === 'exact' ? '🟩' : (c.status === 'partial' ? '🟨' : '🟥')).join('')
+            );
+            return `${label} ${score}\n\n${rows.join('\n')}\n\nhttps://goaldle.com`;
+        }
 
         // Load available players
         async function loadPlayers() {
@@ -1072,9 +1124,40 @@
 
                     currentSessionId = result.game_state.session_id;
                     currentGoalId = result.game_state.goal_id;
+                    currentMode = result.game_state.mode;
+                    currentDateKey = result.game_state.date_key;
                     currentGuesses = [];
+                    currentGuessResults = [];
                     gameStartTime = Date.now();
-                    modeBadge.textContent = result.game_state.mode === 'daily' ? 'Daily Challenge' : 'Practice Mode';
+                    modeBadge.textContent = currentMode === 'daily' ? `Daily • ${currentDateKey}` : 'Practice Mode';
+
+                    // Restore saved Wordle-style daily state if already played/started today
+                    if (currentMode === 'daily') {
+                        const saved = loadDailySave(currentDateKey);
+                        if (saved && saved.game_over) {
+                            currentGuessResults = saved.guessResults || [];
+                            currentGuessRow = currentGuessResults.length;
+                            gameControls.classList.add('hidden');
+                            giveUpBtn.classList.add('hidden');
+                            showGameRecap({
+                                total_guesses: saved.total_guesses,
+                                target_player: { name: saved.answer },
+                                is_winner: saved.is_winner,
+                                game_over: true
+                            }, Boolean(saved.is_winner));
+                            // Request reveal video after finishing today's daily
+                            try {
+                                const gu = await fetch(`${API_BASE}/game/give-up`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ session_id: currentSessionId })
+                                }).then(r => r.json());
+                                if (gu.reveal_video_url) swapToRevealVideo(gu.reveal_video_url);
+                            } catch {}
+                            hideStatus();
+                            return;
+                        }
+                    }
 
                     if (result.video_data && result.video_data.video_url) {
                         gameVideo.muted = true;
@@ -1205,6 +1288,7 @@
                 if (response.ok) {
                     const result = await response.json();
                     currentGuesses.push(result.guess_result.player.name);
+                    currentGuessResults.push(result.guess_result);
                     displayGuess(result.guess_result);
                     updateGameState(result);
                     playerGuess.value = '';
@@ -1264,6 +1348,17 @@
             if (result.game_over) {
                 gameControls.classList.add('hidden');
                 giveUpBtn.classList.add('hidden');
+                const answerName = (result.target_player && result.target_player.name)
+                    || (result.guess_result && result.guess_result.player && result.guess_result.player.name)
+                    || 'Unknown';
+                saveDailyProgress(currentDateKey, {
+                    game_over: true,
+                    is_winner: Boolean(result.is_winner),
+                    total_guesses: result.total_guesses,
+                    answer: answerName,
+                    guessResults: currentGuessResults
+                });
+                updateDailyStreak(currentDateKey, Boolean(result.is_winner));
                 showGameRecap(result, Boolean(result.is_winner));
                 if (result.reveal_video_url) {
                     swapToRevealVideo(result.reveal_video_url);
@@ -1320,6 +1415,14 @@
                 if (result.success) {
                     gameControls.classList.add('hidden');
                     giveUpBtn.classList.add('hidden');
+                    saveDailyProgress(currentDateKey, {
+                        game_over: true,
+                        is_winner: false,
+                        total_guesses: currentGuessRow,
+                        answer: result.target_player ? result.target_player.name : 'Unknown',
+                        guessResults: currentGuessResults
+                    });
+                    updateDailyStreak(currentDateKey, false);
                     showGameRecap(result, false);
                     if (result.reveal_video_url) {
                         swapToRevealVideo(result.reveal_video_url);
@@ -1332,6 +1435,18 @@
 
         giveUpBtn.addEventListener('click', giveUp);
         playAgainBtn.addEventListener('click', () => startNewGame('practice'));
+        if (shareResultBtn) {
+            shareResultBtn.addEventListener('click', async () => {
+                const text = buildShareText();
+                try {
+                    await navigator.clipboard.writeText(text);
+                    shareResultBtn.textContent = 'Copied! ✅';
+                    setTimeout(() => { shareResultBtn.textContent = 'Share Result 📋'; }, 2000);
+                } catch {
+                    window.prompt('Copy your Goaldle result:', text);
+                }
+            });
+        }
 
         // UI helper functions
         function showStatus(message, type) {
