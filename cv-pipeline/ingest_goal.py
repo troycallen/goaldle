@@ -38,6 +38,23 @@ ORIGINALS_DIR = CV_API_DIR / "goals" / "originals"
 BLURRED_DIR = CV_API_DIR / "goals" / "blurred"
 QA_DIR = Path(__file__).resolve().parent / "qa_previews"
 DEFAULT_QUEUE_PATH = Path(__file__).resolve().parent / "goal_queue.csv"
+ENV_FILE_PATH = Path(__file__).resolve().parent / ".env"
+
+
+def load_dotenv_file(path: Path = ENV_FILE_PATH) -> None:
+    """Load key=value pairs from cv-pipeline/.env into os.environ (without overwriting existing vars)."""
+    if not path.exists():
+        return
+    with open(path, "r", encoding="utf-8-sig") as f:
+        for raw_line in f:
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            val = val.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = val
 
 
 def load_json(path: Path) -> list:
@@ -313,6 +330,34 @@ def list_drafts() -> None:
         print(f"  ID {g['id']:>3} | {g.get('scheduled_date', 'unscheduled')} | {g['scorer']} | QA: {g.get('qa_sheet', '-')}{warns}")
 
 
+def sync_existing_to_r2() -> None:
+    """Upload all existing local original + blurred clips in goals_db.json to Cloudflare R2."""
+    goals = load_json(GOALS_DB_PATH)
+    uploaded = 0
+    for g in goals:
+        orig_rel = g["original_video"].replace("cv-api/", "")
+        blur_rel = g["blurred_video"].replace("cv-api/", "")
+        orig_path = CV_API_DIR / orig_rel
+        blur_path = CV_API_DIR / blur_rel
+
+        orig_key = g.get("original_key") or orig_rel.replace("goals/", "", 1)
+        blur_key = g.get("blurred_key") or blur_rel.replace("goals/", "", 1)
+
+        if orig_path.exists():
+            if not upload_to_r2(orig_path, orig_key):
+                raise RuntimeError("Missing R2 env vars. Fill in cv-pipeline/.env first.")
+            g["original_key"] = orig_key
+            uploaded += 1
+        if blur_path.exists():
+            if not upload_to_r2(blur_path, blur_key):
+                raise RuntimeError("Missing R2 env vars. Fill in cv-pipeline/.env first.")
+            g["blurred_key"] = blur_key
+            uploaded += 1
+
+    save_json(GOALS_DB_PATH, goals)
+    print(f"\nR2 sync complete: uploaded {uploaded} files and updated keys in {GOALS_DB_PATH}")
+
+
 def approve_goals(goal_ids: List[str], approve_all: bool = False) -> None:
     goals = load_json(GOALS_DB_PATH)
     target_set = set(goal_ids)
@@ -347,8 +392,14 @@ def main() -> None:
     parser.add_argument("--keep-audio", action="store_true", help="Keep audio in blurred clip")
     parser.add_argument("--no-hud-mask", action="store_true", help="Disable automatic scoreboard masking")
     parser.add_argument("--upload-r2", action="store_true", help="Require uploading clips to Cloudflare R2")
+    parser.add_argument("--sync-r2", action="store_true", help="Upload all existing local clips in goals_db.json to R2")
     args = parser.parse_args()
 
+    load_dotenv_file()
+
+    if args.sync_r2:
+        sync_existing_to_r2()
+        return
     if args.list_drafts:
         list_drafts()
         return
