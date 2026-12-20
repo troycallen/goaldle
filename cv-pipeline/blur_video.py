@@ -189,9 +189,28 @@ class GoaldleBlurPipeline:
         self.next_track_id = 0
         self.prev_union_mask = None
 
+    def _is_on_pitch(self, frame_hsv: np.ndarray, bbox: Tuple[int, int, int, int]) -> bool:
+        """Check whether a detection's feet/lower body sit on or near green pitch grass (ignores crowd spectators)."""
+        h, w = frame_hsv.shape[:2]
+        x1, y1, x2, y2 = bbox
+        bh = max(1, y2 - y1)
+        bw = max(1, x2 - x1)
+        # Sample a small band around the feet/lower legs
+        rx1 = max(0, x1 - int(0.4 * bw))
+        rx2 = min(w, x2 + int(0.4 * bw))
+        ry1 = max(0, y2 - int(0.35 * bh))
+        ry2 = min(h, y2 + int(0.45 * bh))
+        roi = frame_hsv[ry1:ry2, rx1:rx2]
+        if roi.size == 0:
+            return True
+        # OpenCV HSV green pitch range (generous to handle shadows, night games, and turf tint)
+        green = (roi[:, :, 0] >= 25) & (roi[:, :, 0] <= 95) & (roi[:, :, 1] >= 25) & (roi[:, :, 2] >= 35)
+        return float(green.mean()) >= 0.14
+
     def _detect(self, frame: np.ndarray) -> List[Tuple[Tuple[int, int, int, int], np.ndarray]]:
         h, w = frame.shape[:2]
         min_area = max(120, int(0.00015 * h * w))
+        frame_hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
 
         results = self.model.predict(
             source=frame,
@@ -200,7 +219,6 @@ class GoaldleBlurPipeline:
             iou=0.55,
             imgsz=self.imgsz,
             device=self.device,
-            half=self.use_half,
             retina_masks=True,
             verbose=False,
         )
@@ -214,6 +232,8 @@ class GoaldleBlurPipeline:
             for i in range(len(boxes_xyxy)):
                 x1, y1, x2, y2 = map(int, boxes_xyxy[i])
                 if (x2 - x1) * (y2 - y1) < min_area:
+                    continue
+                if not self._is_on_pitch(frame_hsv, (x1, y1, x2, y2)):
                     continue
                 m = masks[i].astype(np.float32)
                 if m.shape != (h, w):
@@ -310,14 +330,14 @@ class GoaldleBlurPipeline:
         for m in masks:
             union = np.maximum(union, m)
 
-        # Dilate slightly so limbs, boots, and jersey edges never leak
-        dilate_px = max(5, int(round(0.008 * w)))
+        # Tighter dilation so silhouettes stay body-shaped rather than puffy
+        dilate_px = max(2, int(round(0.0028 * w)))
         kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dilate_px * 2 + 1, dilate_px * 2 + 1))
         binary = (union > 0.35).astype(np.uint8)
         dilated = cv2.dilate(binary, kernel, iterations=1).astype(np.float32)
 
-        # Smooth edges
-        feather_k = max(9, (dilate_px * 2) | 1)
+        # Crisp feathered edges
+        feather_k = max(5, (dilate_px * 2 + 1) | 1)
         soft = cv2.GaussianBlur(dilated, (feather_k, feather_k), 0)
 
         # Temporal EMA smoothing to dampen remaining mask jitter
@@ -490,8 +510,8 @@ def save_qa_contact_sheet(pairs: List[Tuple[np.ndarray, np.ndarray]], out_path: 
         thumb_h = max(1, int(round(h * (thumb_width / float(w)))))
         left = cv2.resize(orig, (thumb_width, thumb_h), interpolation=cv2.INTER_AREA)
         right = cv2.resize(blur, (thumb_width, thumb_h), interpolation=cv2.INTER_AREA)
-        cv2.putText(left, "ORIGINAL", (10, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
-        cv2.putText(right, "BLURRED", (10, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
+        cv2.putText(left, "ORIGINAL", (10, thumb_h - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 255, 255), 2)
+        cv2.putText(right, "BLURRED", (10, thumb_h - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 255, 0), 2)
         divider = np.full((thumb_h, 4, 3), 255, dtype=np.uint8)
         rows.append(np.hstack([left, divider, right]))
 
