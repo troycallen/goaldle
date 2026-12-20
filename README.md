@@ -1,50 +1,41 @@
-# Goaldle v2
+# GOALDLE
 
-Daily soccer goal guessing game with offline computer-vision player anonymization.
+**Play now at [goaldle.com](https://goaldle.com)**
 
-## What Changed in v2
+A daily soccer goal guessing game. Watch famous goals with players masked out using computer vision and guess who scored.
 
-- **Upgraded CV Blurring (`cv-pipeline/blur_video.py`)**:
-  - Uses `yolo11x-seg.pt` at high resolution (`imgsz=1280`, `conf=0.18`) to catch distant players and diving goalkeepers.
-  - Temporal track persistence & mask propagation eliminates frame-to-frame blinking.
-  - Desaturated frosted silhouette / pixelate / blur modes prevent kit colors from bleeding through.
-  - Automatic static HUD / scoreboard / broadcast-logo masking.
-  - `ffmpeg` H.264 re-encoding (`-crf 24 -movflags +faststart -an`) shrinks blurred clips ~10-15x and strips spoiler commentary.
-- **One-Command Goal Ingestion (`cv-pipeline/ingest_goal.py`)**:
-  - Accepts a local `.mp4` or a video URL (`--url`, `--start`, `--end` via `yt-dlp`), assigns opaque UUID filenames, compresses both blurred and reveal clips, and updates `cv-api/data/goals_db.json`.
-- **Lightweight Web API (`cv-api/main.py`)**:
-  - Decoupled from PyTorch/YOLO/OpenCV (`requirements-railway.txt` is now just FastAPI + Uvicorn + Pydantic).
-  - Per-session isolated game state with deterministic **Daily Challenge** (UTC) and **Practice Mode**.
-  - Opaque streaming endpoints (`/media/play/{session_id}` and `/media/reveal/{session_id}`) with zero answer leaks in URLs or JSON responses.
+## How to Play
 
-## Usage
+1. 🎥 Watch the blurred goal video
+2. 🔍 Use context clues
+3. ⌨️ Type a player name and submit your guess
+4. 📊 Get feedback and try again (max 6 attempts)
 
-### 1. Run the Web App Locally
+## Technology Stack
+
+- **Backend**: Python, FastAPI, Uvicorn
+- **Frontend**: HTML/CSS/JavaScript
+- **Computer Vision**: YOLO11, SAM 2.1, OpenCV, FFmpeg
+
+## Local Development
 
 ```bash
 pip install -r requirements-railway.txt
 cd cv-api
 python main.py
-# Open http://localhost:8001
 ```
 
-### 2. Ingest & Blur New Goals (Offline)
+Then open `http://localhost:8001` in your browser.
 
-Install `ffmpeg` and the CV dependencies once (works best on a GPU machine or Google Colab):
+## Adding New Goals
 
 ```bash
 pip install -r cv-pipeline/requirements-cv.txt
-```
 
-Ingest a single goal from a local clip or URL:
+# Process a single clip (local file or URL)
+python cv-pipeline/ingest_goal.py --input path/to/goal.mp4 --scorer "Player Name"
 
-```bash
-# From a local file
-python cv-pipeline/ingest_goal.py --input path/to/goal.mp4 --scorer "Cristiano Ronaldo"
-
-# Directly from a YouTube URL with timestamps
-python cv-pipeline/ingest_goal.py --url "https://youtu.be/..." --start 0:12 --end 0:19 --scorer "Cristiano Ronaldo"
-
-# Re-process all existing goals in goals_db.json with v2 blur + UUID filenames
-python cv-pipeline/ingest_goal.py --batch-reprocess
+# Or auto-discover recent goals and batch process
+python cv-pipeline/discover_goals.py --timeframe week
+python cv-pipeline/ingest_goal.py --batch-queue
 ```
