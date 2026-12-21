@@ -437,11 +437,14 @@ class GoaldleBlurPipeline:
             gray_bgr = np.repeat(gray[:, :, None], 3, axis=2)
 
             if self.style == "frosted_glass":
-                # Premier League / BatterUp broadcast look: heavy desaturated frost + crisp 1px rim
-                blur_k = max(25, (int(0.032 * w) | 1))
-                blurred = cv2.GaussianBlur(gray_bgr, (blur_k, blur_k), 0)
-                frost = np.full_like(out, (155.0, 150.0, 145.0))
-                fill = 0.58 * blurred + 0.42 * frost
+                # Heavy opaque frosted glass: destroys close-up faces & jersey numbers while keeping sleek look
+                tiny_w = max(16, w // 48)
+                tiny_h = max(10, h // 48)
+                down = cv2.resize(gray_bgr.astype(np.uint8), (tiny_w, tiny_h), interpolation=cv2.INTER_AREA)
+                ultra_blur = cv2.resize(down, (w, h), interpolation=cv2.INTER_LINEAR).astype(np.float32)
+                ultra_blur = cv2.GaussianBlur(ultra_blur, (31, 31), 0)
+                frost = np.full_like(out, (152.0, 148.0, 144.0))
+                fill = 0.22 * ultra_blur + 0.78 * frost
             elif self.style == "frosted_white":
                 # EA FC / Premier League teaser bright frosted-white silhouette
                 lum = cv2.GaussianBlur(gray, (7, 7), 0)

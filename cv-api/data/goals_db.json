@@ -121,23 +121,6 @@
     "id": "14"
   },
   {
-    "uuid": "c81947aa8a15",
-    "original_video": "cv-api/goals/originals/c81947aa8a15.mp4",
-    "blurred_video": "cv-api/goals/blurred/c81947aa8a15.mp4",
-    "original_key": "originals/c81947aa8a15.mp4",
-    "blurred_key": "blurred/c81947aa8a15.mp4",
-    "scorer": "Jude Bellingham",
-    "status": "approved",
-    "scheduled_date": "2026-12-22",
-    "qa_sheet": "cv-pipeline/qa_previews/c81947aa8a15_qa.png",
-    "qa_warnings": [
-      "No static scoreboard/HUD detected (verify manually on QA sheet)"
-    ],
-    "added_at": "2026-12-20",
-    "source_url": "https://www.youtube.com/watch?v=0qNZ7OXWlCY",
-    "id": "15"
-  },
-  {
     "uuid": "183d6c1fdadb",
     "original_video": "cv-api/goals/originals/183d6c1fdadb.mp4",
     "blurred_video": "cv-api/goals/blurred/183d6c1fdadb.mp4",
@@ -145,7 +128,7 @@
     "blurred_key": "blurred/183d6c1fdadb.mp4",
     "scorer": "Bukayo Saka",
     "status": "approved",
-    "scheduled_date": "2026-12-23",
+    "scheduled_date": "2026-12-22",
     "qa_sheet": "cv-pipeline/qa_previews/183d6c1fdadb_qa.png",
     "qa_warnings": [
       "No static scoreboard/HUD detected (verify manually on QA sheet)"
@@ -162,7 +145,7 @@
     "blurred_key": "blurred/a8a7166a3a89.mp4",
     "scorer": "Wayne Rooney",
     "status": "approved",
-    "scheduled_date": "2026-12-24",
+    "scheduled_date": "2026-12-23",
     "qa_sheet": "cv-pipeline/qa_previews/a8a7166a3a89_qa.png",
     "qa_warnings": [
       "No static scoreboard/HUD detected (verify manually on QA sheet)"
@@ -170,35 +153,5 @@
     "added_at": "2026-12-20",
     "source_url": "https://www.youtube.com/watch?v=k1mO4iJhcdA",
     "id": "17"
-  },
-  {
-    "uuid": "0e80494bd830",
-    "original_video": "cv-api/goals/originals/0e80494bd830.mp4",
-    "blurred_video": "cv-api/goals/blurred/0e80494bd830.mp4",
-    "original_key": "originals/0e80494bd830.mp4",
-    "blurred_key": "blurred/0e80494bd830.mp4",
-    "scorer": "Kylian Mbappé",
-    "status": "approved",
-    "scheduled_date": "2026-12-25",
-    "qa_sheet": "cv-pipeline/qa_previews/0e80494bd830_qa.png",
-    "qa_warnings": [],
-    "added_at": "2026-12-20",
-    "source_url": "https://www.youtube.com/watch?v=AMV2VDe4pxk",
-    "id": "18"
-  },
-  {
-    "uuid": "9ccf6af6ce23",
-    "original_video": "cv-api/goals/originals/9ccf6af6ce23.mp4",
-    "blurred_video": "cv-api/goals/blurred/9ccf6af6ce23.mp4",
-    "original_key": "originals/9ccf6af6ce23.mp4",
-    "blurred_key": "blurred/9ccf6af6ce23.mp4",
-    "scorer": "Erling Haaland",
-    "status": "approved",
-    "scheduled_date": "2026-12-26",
-    "qa_sheet": "cv-pipeline/qa_previews/9ccf6af6ce23_qa.png",
-    "qa_warnings": [],
-    "added_at": "2026-12-20",
-    "source_url": "https://www.youtube.com/shorts/GolE9A49muQ",
-    "id": "19"
   }
 ]
