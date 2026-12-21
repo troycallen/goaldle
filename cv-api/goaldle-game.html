@@ -776,6 +776,29 @@
             font-weight: bold;
         }
 
+        .date-select {
+            background: #2d2d2d;
+            color: #ffeb3b;
+            border: 1px solid #4a5568;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .date-select:hover, .date-select:focus {
+            border-color: #ffeb3b;
+        }
+
+        .date-select option {
+            background: #1f242d;
+            color: #e2e8f0;
+        }
+
         /* Mobile responsive */
         @media (max-width: 768px) {
             .header {
@@ -866,12 +889,10 @@
             <div class="video-section">
                 <div id="videoStatus" class="status hidden"></div>
 
-                <!-- Date Nav, Timer, and Give Up -->
+                <!-- Date Dropdown, Timer, and Give Up -->
                 <div style="display: flex; justify-content: space-between; align-items: center; max-width: 890px; width: 100%; margin-bottom: 10px;">
-                    <div style="flex: 1; display: flex; align-items: center; gap: 8px;">
-                        <button id="prevDayBtn" title="Previous day" style="background: #2d2d2d; border: 1px solid #4a5568; color: #ffeb3b; border-radius: 6px; padding: 3px 9px; font-size: 14px; font-weight: 700; cursor: pointer;">&lsaquo;</button>
-                        <span id="modeBadge" style="font-size: 0.85rem; color: #ffeb3b; font-weight: 600; letter-spacing: 0.03em; white-space: nowrap;">Daily</span>
-                        <button id="nextDayBtn" title="Next day" style="background: #2d2d2d; border: 1px solid #4a5568; color: #ffeb3b; border-radius: 6px; padding: 3px 9px; font-size: 14px; font-weight: 700; cursor: pointer;">&rsaquo;</button>
+                    <div style="flex: 1; display: flex; align-items: center;">
+                        <select id="dateSelect" class="date-select" aria-label="Select challenge date"></select>
                     </div>
                     <div style="flex: 1.5; text-align: center;">
                         <span class="timer-text">Next challenge in <span class="timer-value" id="timerDisplay">--:--:--</span></span>
@@ -1029,10 +1050,8 @@
         const recapTime = document.getElementById('recapTime');
         const recapAnswerPlayer = document.getElementById('recapAnswerPlayer');
         const prevGoalRecapBtn = document.getElementById('prevGoalRecapBtn');
-        const prevDayBtn = document.getElementById('prevDayBtn');
-        const nextDayBtn = document.getElementById('nextDayBtn');
+        const dateSelect = document.getElementById('dateSelect');
         const shareResultBtn = document.getElementById('shareResultBtn');
-        const modeBadge = document.getElementById('modeBadge');
 
         // API configuration
         const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:8001' : '';
@@ -1072,22 +1091,48 @@
             } catch {}
         }
 
-        function updateDateNavButtons() {
+        function formatDateLabel(dateKey, todayKey) {
+            try {
+                const [y, m, d] = dateKey.split('-').map(Number);
+                const dt = new Date(Date.UTC(y, m - 1, d));
+                const short = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+                return dateKey === todayKey ? `${short} (Today)` : short;
+            } catch {
+                return dateKey;
+            }
+        }
+
+        function hasCompletedDate(dateKey) {
+            try {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && k.startsWith(`${DAY_STORAGE_PREFIX}${dateKey}_`)) {
+                        const saved = JSON.parse(localStorage.getItem(k) || '{}');
+                        if (saved.game_over) return saved.is_winner ? 'solved' : 'missed';
+                    }
+                }
+            } catch {}
+            return null;
+        }
+
+        function updateDateDropdown(todayKey = null) {
+            if (!dateSelect) return;
+            const latest = todayKey || availableDates[availableDates.length - 1];
+            dateSelect.innerHTML = '';
+            // Newest first
+            [...availableDates].reverse().forEach((dk) => {
+                const opt = document.createElement('option');
+                opt.value = dk;
+                const status = hasCompletedDate(dk);
+                const suffix = status === 'solved' ? ' (Solved)' : (status === 'missed' ? ' (Missed)' : '');
+                opt.textContent = `${formatDateLabel(dk, latest)}${suffix}`;
+                if (dk === currentDateKey) opt.selected = true;
+                dateSelect.appendChild(opt);
+            });
+
             const idx = availableDates.indexOf(currentDateKey);
-            const hasPrev = idx > 0;
-            const hasNext = idx >= 0 && idx < availableDates.length - 1;
-            if (prevDayBtn) {
-                prevDayBtn.disabled = !hasPrev;
-                prevDayBtn.style.opacity = hasPrev ? '1' : '0.35';
-                prevDayBtn.style.cursor = hasPrev ? 'pointer' : 'not-allowed';
-            }
-            if (nextDayBtn) {
-                nextDayBtn.disabled = !hasNext;
-                nextDayBtn.style.opacity = hasNext ? '1' : '0.35';
-                nextDayBtn.style.cursor = hasNext ? 'pointer' : 'not-allowed';
-            }
             if (prevGoalRecapBtn) {
-                prevGoalRecapBtn.classList.toggle('hidden', !hasPrev);
+                prevGoalRecapBtn.classList.toggle('hidden', idx <= 0);
             }
         }
 
@@ -1170,12 +1215,11 @@
                     currentGuesses = [];
                     currentGuessResults = [];
                     gameStartTime = Date.now();
-                    modeBadge.textContent = currentDateKey;
                     if (!availableDates.includes(currentDateKey)) {
                         availableDates.push(currentDateKey);
                         availableDates.sort();
                     }
-                    updateDateNavButtons();
+                    updateDateDropdown(result.game_state.today_key);
 
                     // Restore saved state ONLY if both date AND goal_id match
                     const saved = loadDaySave(currentDateKey, currentGoalId);
@@ -1402,6 +1446,7 @@
                     guessResults: currentGuessResults
                 });
                 updateDailyStreak(currentDateKey, Boolean(result.is_winner));
+                updateDateDropdown();
                 showGameRecap(result, Boolean(result.is_winner));
                 if (result.reveal_video_url) {
                     swapToRevealVideo(result.reveal_video_url);
@@ -1467,6 +1512,7 @@
                         guessResults: currentGuessResults
                     });
                     updateDailyStreak(currentDateKey, false);
+                    updateDateDropdown();
                     showGameRecap(result, false);
                     if (result.reveal_video_url) {
                         swapToRevealVideo(result.reveal_video_url);
@@ -1478,8 +1524,13 @@
         }
 
         giveUpBtn.addEventListener('click', giveUp);
-        if (prevDayBtn) prevDayBtn.addEventListener('click', () => goToAdjacentDay(-1));
-        if (nextDayBtn) nextDayBtn.addEventListener('click', () => goToAdjacentDay(1));
+        if (dateSelect) {
+            dateSelect.addEventListener('change', (e) => {
+                if (e.target.value && e.target.value !== currentDateKey) {
+                    startNewGame(e.target.value);
+                }
+            });
+        }
         if (prevGoalRecapBtn) prevGoalRecapBtn.addEventListener('click', () => goToAdjacentDay(-1));
         if (shareResultBtn) {
             shareResultBtn.addEventListener('click', async () => {
