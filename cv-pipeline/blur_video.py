@@ -159,8 +159,8 @@ class GoaldleBlurPipeline:
 
     def __init__(
         self,
-        model_name: str = "yolo11x-seg.pt",
-        sam_model: Optional[str] = "sam2.1_b.pt",
+        model_name: str = "yolo26x-seg.pt",
+        sam_model: Optional[str] = "sam2.1_l.pt",
         use_sam3: bool = False,
         sam3_model: str = "sam3.pt",
         conf: float = 0.18,
@@ -210,31 +210,54 @@ class GoaldleBlurPipeline:
         self.prev_frame_small = small
         return is_cut
 
-    def _is_on_pitch(self, frame_hsv: np.ndarray, bbox: Tuple[int, int, int, int]) -> bool:
-        """Check whether a detection is an on-pitch player (always keep large close-up subjects)."""
+    def _compute_pitch_polygon_mask(self, frame_hsv: np.ndarray) -> np.ndarray:
+        """Segment the main green playing field via largest connected component + convex hull (rejects crowd/stewards)."""
         h, w = frame_hsv.shape[:2]
+        green = (
+            (frame_hsv[:, :, 0] >= 26)
+            & (frame_hsv[:, :, 0] <= 90)
+            & (frame_hsv[:, :, 1] >= 35)
+            & (frame_hsv[:, :, 2] >= 40)
+        ).astype(np.uint8) * 255
+
+        k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (35, 35))
+        closed = cv2.morphologyEx(green, cv2.MORPH_CLOSE, k_close)
+        k_open = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+        cleaned = cv2.morphologyEx(closed, cv2.MORPH_OPEN, k_open)
+
+        num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(cleaned, connectivity=8)
+        if num_labels <= 1:
+            return np.ones((h, w), dtype=np.uint8) * 255
+
+        largest_label = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+        if stats[largest_label, cv2.CC_STAT_AREA] < 0.08 * h * w:
+            return np.ones((h, w), dtype=np.uint8) * 255
+
+        pitch = (labels == largest_label).astype(np.uint8) * 255
+        contours, _ = cv2.findContours(pitch, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if not contours:
+            return pitch
+        hull = cv2.convexHull(max(contours, key=cv2.contourArea))
+        poly = np.zeros((h, w), dtype=np.uint8)
+        cv2.drawContours(poly, [hull], -1, 255, thickness=-1)
+        return poly
+
+    def _is_on_pitch(self, pitch_mask: np.ndarray, bbox: Tuple[int, int, int, int]) -> bool:
+        """Check whether a detection's foot anchor sits inside the pitch polygon (always keep large close-ups)."""
+        h, w = pitch_mask.shape[:2]
         x1, y1, x2, y2 = bbox
-        bh = max(1, y2 - y1)
-        bw = max(1, x2 - x1)
-        # Always mask large foreground/close-up players (e.g. celebrations, tight replays)
-        if (bw * bh) >= 0.035 * (w * h):
+        bh, bw = max(1, y2 - y1), max(1, x2 - x1)
+        if (bw * bh) >= 0.05 * (w * h):
             return True
-        # Sample a small band around the feet/lower legs
-        rx1 = max(0, x1 - int(0.4 * bw))
-        rx2 = min(w, x2 + int(0.4 * bw))
-        ry1 = max(0, y2 - int(0.35 * bh))
-        ry2 = min(h, y2 + int(0.45 * bh))
-        roi = frame_hsv[ry1:ry2, rx1:rx2]
-        if roi.size == 0:
-            return True
-        # OpenCV HSV green pitch range (generous to handle shadows, night games, and turf tint)
-        green = (roi[:, :, 0] >= 25) & (roi[:, :, 0] <= 95) & (roi[:, :, 1] >= 25) & (roi[:, :, 2] >= 35)
-        return float(green.mean()) >= 0.14
+        fx = min(w - 1, max(0, (x1 + x2) // 2))
+        fy = min(h - 1, max(0, y2 - max(2, int(0.05 * bh))))
+        return bool(pitch_mask[fy, fx] > 0)
 
     def _detect(self, frame: np.ndarray) -> List[Tuple[Tuple[int, int, int, int], np.ndarray]]:
         h, w = frame.shape[:2]
         min_area = max(120, int(0.00015 * h * w))
         frame_hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+        pitch_mask = self._compute_pitch_polygon_mask(frame_hsv)
 
         results = self.model.predict(
             source=frame,
@@ -260,7 +283,7 @@ class GoaldleBlurPipeline:
                 x1, y1, x2, y2 = map(int, boxes_xyxy[i])
                 if (x2 - x1) * (y2 - y1) < min_area:
                     continue
-                if not self._is_on_pitch(frame_hsv, (x1, y1, x2, y2)):
+                if not self._is_on_pitch(pitch_mask, (x1, y1, x2, y2)):
                     continue
                 m = masks[i].astype(np.float32)
                 if m.shape != (h, w):
@@ -404,10 +427,9 @@ class GoaldleBlurPipeline:
         binary = (union > 0.45).astype(np.uint8)
         dilated = cv2.dilate(binary, kernel, iterations=1).astype(np.float32)
 
-        # Keep interior 100% opaque (1.0) and only anti-alias the 1-2px outer edge
-        feather_k = 3 if self.sam is not None else max(5, (dilate_px * 2 + 1) | 1)
-        soft = cv2.GaussianBlur(dilated, (feather_k, feather_k), 0)
-        soft = np.maximum(dilated, soft)
+        # Soft natural optical feathering (eliminates harsh pasted-on sticker look)
+        feather_k = 7 if self.sam is not None else max(7, (dilate_px * 2 + 1) | 1)
+        soft = np.clip(cv2.GaussianBlur(dilated, (feather_k, feather_k), 0) * 1.25, 0.0, 1.0)
 
         # Light temporal smoothing to dampen single-frame jitter
         if self.prev_union_mask is not None and self.prev_union_mask.shape == soft.shape:
@@ -470,12 +492,11 @@ class GoaldleBlurPipeline:
             m3 = player_mask[:, :, None]
             out = out * (1.0 - m3) + fill * m3
 
-            if self.style in ("frosted_glass", "frosted_white"):
+            if self.style == "frosted_white":
                 bin_m = (player_mask > 0.5).astype(np.uint8)
                 edge = cv2.morphologyEx(bin_m, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)).astype(np.float32)
-                rim_color = (235.0, 235.0, 240.0) if self.style == "frosted_glass" else (70.0, 75.0, 80.0)
                 e3 = (edge * 0.45)[:, :, None]
-                out = out * (1.0 - e3) + np.array(rim_color, dtype=np.float32) * e3
+                out = out * (1.0 - e3) + np.array((70.0, 75.0, 80.0), dtype=np.float32) * e3
 
         return np.clip(out, 0, 255).astype(np.uint8)
 
@@ -689,7 +710,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Goaldle v2 CV video blurring pipeline")
     parser.add_argument("input", help="Input video path (.mp4)")
     parser.add_argument("output", help="Output blurred video path (.mp4)")
-    parser.add_argument("--model", default="yolo11x-seg.pt", help="YOLO segmentation model (default: yolo11x-seg.pt)")
+    parser.add_argument("--model", default="yolo26x-seg.pt", help="YOLO segmentation model (default: yolo26x-seg.pt)")
     parser.add_argument("--sam3", action="store_true", help="Use Meta SAM 3 VideoSemanticPredictor (requires HF sam3 weights)")
     parser.add_argument(
         "--style",

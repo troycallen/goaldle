@@ -394,7 +394,7 @@ def main() -> None:
     parser.add_argument("--list-drafts", action="store_true", help="List draft goals pending QA approval")
     parser.add_argument("--approve", nargs="+", metavar="ID", help="Approve draft goal ID(s) for live play")
     parser.add_argument("--approve-all-drafts", action="store_true", help="Approve all current draft goals")
-    parser.add_argument("--model", default="yolo11x-seg.pt", help="YOLO segmentation model")
+    parser.add_argument("--model", default="yolo26x-seg.pt", help="YOLO segmentation model")
     parser.add_argument("--sam3", action="store_true", help="Use Meta SAM 3 VideoSemanticPredictor")
     parser.add_argument(
         "--style",
