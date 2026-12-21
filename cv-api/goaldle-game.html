@@ -866,12 +866,14 @@
             <div class="video-section">
                 <div id="videoStatus" class="status hidden"></div>
 
-                <!-- Timer and Give Up -->
+                <!-- Date Nav, Timer, and Give Up -->
                 <div style="display: flex; justify-content: space-between; align-items: center; max-width: 890px; width: 100%; margin-bottom: 10px;">
-                    <div style="flex: 1;">
-                        <span id="modeBadge" style="font-size: 0.8rem; color: #ffeb3b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Daily</span>
+                    <div style="flex: 1; display: flex; align-items: center; gap: 8px;">
+                        <button id="prevDayBtn" title="Previous day" style="background: #2d2d2d; border: 1px solid #4a5568; color: #ffeb3b; border-radius: 6px; padding: 3px 9px; font-size: 14px; font-weight: 700; cursor: pointer;">&lsaquo;</button>
+                        <span id="modeBadge" style="font-size: 0.85rem; color: #ffeb3b; font-weight: 600; letter-spacing: 0.03em; white-space: nowrap;">Daily</span>
+                        <button id="nextDayBtn" title="Next day" style="background: #2d2d2d; border: 1px solid #4a5568; color: #ffeb3b; border-radius: 6px; padding: 3px 9px; font-size: 14px; font-weight: 700; cursor: pointer;">&rsaquo;</button>
                     </div>
-                    <div style="flex: 2; text-align: center;">
+                    <div style="flex: 1.5; text-align: center;">
                         <span class="timer-text">Next challenge in <span class="timer-value" id="timerDisplay">--:--:--</span></span>
                     </div>
                     <div style="flex: 1; text-align: right;">
@@ -927,7 +929,7 @@
                     </div>
                     <div class="recap-actions">
                         <button id="shareResultBtn" class="btn">Share Result</button>
-                        <button id="playAgainBtn" class="btn" style="background: #2d3748; color: #ffeb3b; border-color: #ffeb3b;">Practice Mode</button>
+                        <button id="prevGoalRecapBtn" class="btn" style="background: #2d3748; color: #ffeb3b; border-color: #ffeb3b;">Previous Day</button>
                     </div>
                 </div>
                 
@@ -1026,7 +1028,9 @@
         const recapResult = document.getElementById('recapResult');
         const recapTime = document.getElementById('recapTime');
         const recapAnswerPlayer = document.getElementById('recapAnswerPlayer');
-        const playAgainBtn = document.getElementById('playAgainBtn');
+        const prevGoalRecapBtn = document.getElementById('prevGoalRecapBtn');
+        const prevDayBtn = document.getElementById('prevDayBtn');
+        const nextDayBtn = document.getElementById('nextDayBtn');
         const shareResultBtn = document.getElementById('shareResultBtn');
         const modeBadge = document.getElementById('modeBadge');
 
@@ -1034,6 +1038,7 @@
         const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:8001' : '';
 
         let availablePlayers = [];
+        let availableDates = [];
         let currentSessionId = null;
         let currentGoalId = null;
         let currentMode = 'daily';
@@ -1044,23 +1049,55 @@
         let gameStartTime = null;
         let activeSuggestionIndex = -1;
 
-        const DAILY_STORAGE_PREFIX = 'goaldle_daily_v2_';
+        const DAY_STORAGE_PREFIX = 'goaldle_day_v3_';
         const STREAK_STORAGE_KEY = 'goaldle_streak_v2';
 
-        function loadDailySave(dateKey) {
+        function storageKey(dateKey, goalId) {
+            return `${DAY_STORAGE_PREFIX}${dateKey}_${goalId}`;
+        }
+
+        function loadDaySave(dateKey, goalId) {
             try {
-                const raw = localStorage.getItem(DAILY_STORAGE_PREFIX + dateKey);
+                const raw = localStorage.getItem(storageKey(dateKey, goalId));
                 return raw ? JSON.parse(raw) : null;
             } catch {
                 return null;
             }
         }
 
-        function saveDailyProgress(dateKey, data) {
-            if (currentMode !== 'daily' || !dateKey) return;
+        function saveDayProgress(dateKey, goalId, data) {
+            if (!dateKey || !goalId) return;
             try {
-                localStorage.setItem(DAILY_STORAGE_PREFIX + dateKey, JSON.stringify(data));
+                localStorage.setItem(storageKey(dateKey, goalId), JSON.stringify(data));
             } catch {}
+        }
+
+        function updateDateNavButtons() {
+            const idx = availableDates.indexOf(currentDateKey);
+            const hasPrev = idx > 0;
+            const hasNext = idx >= 0 && idx < availableDates.length - 1;
+            if (prevDayBtn) {
+                prevDayBtn.disabled = !hasPrev;
+                prevDayBtn.style.opacity = hasPrev ? '1' : '0.35';
+                prevDayBtn.style.cursor = hasPrev ? 'pointer' : 'not-allowed';
+            }
+            if (nextDayBtn) {
+                nextDayBtn.disabled = !hasNext;
+                nextDayBtn.style.opacity = hasNext ? '1' : '0.35';
+                nextDayBtn.style.cursor = hasNext ? 'pointer' : 'not-allowed';
+            }
+            if (prevGoalRecapBtn) {
+                prevGoalRecapBtn.classList.toggle('hidden', !hasPrev);
+            }
+        }
+
+        function goToAdjacentDay(delta) {
+            const idx = availableDates.indexOf(currentDateKey);
+            if (idx < 0) return;
+            const nextIdx = idx + delta;
+            if (nextIdx >= 0 && nextIdx < availableDates.length) {
+                startNewGame(availableDates[nextIdx]);
+            }
         }
 
         function updateDailyStreak(dateKey, isWinner) {
@@ -1083,7 +1120,7 @@
         }
 
         function buildShareText() {
-            const label = currentMode === 'daily' && currentDateKey ? `Goaldle ${currentDateKey}` : 'Goaldle Practice';
+            const label = currentDateKey ? `Goaldle ${currentDateKey}` : 'Goaldle';
             const score = recapResult.textContent === 'Solved' ? `${currentGuessResults.length}/6` : 'X/6';
             const rows = currentGuessResults.map(gr =>
                 gr.comparisons.map(c => c.status === 'exact' ? '🟩' : (c.status === 'partial' ? '🟨' : '🟥')).join('')
@@ -1091,30 +1128,34 @@
             return `${label} ${score}\n\n${rows.join('\n')}\n\nhttps://goaldle.com`;
         }
 
-        // Load available players
+        // Load available players & playable dates
         async function loadPlayers() {
             try {
-                const response = await fetch(`${API_BASE}/game/players`);
-                const data = await response.json();
-                availablePlayers = data.players || [];
+                const [pRes, dRes] = await Promise.all([
+                    fetch(`${API_BASE}/game/players`),
+                    fetch(`${API_BASE}/game/dates`)
+                ]);
+                const pData = await pRes.json();
+                availablePlayers = pData.players || [];
+                if (dRes.ok) {
+                    const dData = await dRes.json();
+                    availableDates = dData.dates || [];
+                }
             } catch (error) {
                 console.error('Failed to load players:', error);
                 showStatus('Failed to load players. Check if server is running on port 8001.', 'error');
             }
         }
 
-        // Start game function ("daily" or "practice")
-        async function startNewGame(mode = 'daily') {
-            showStatus(mode === 'daily' ? 'Loading daily challenge...' : 'Loading next goal...', 'loading');
+        // Start game for today (default) or a specific past date (YYYY-MM-DD)
+        async function startNewGame(dateKey = null) {
+            showStatus(dateKey ? `Loading ${dateKey}...` : 'Loading daily challenge...', 'loading');
 
             try {
                 const response = await fetch(`${API_BASE}/game/start-with-video`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        mode,
-                        exclude_goal_id: mode === 'practice' ? currentGoalId : null
-                    })
+                    body: JSON.stringify({ date_key: dateKey })
                 });
 
                 const result = await response.json();
@@ -1129,34 +1170,36 @@
                     currentGuesses = [];
                     currentGuessResults = [];
                     gameStartTime = Date.now();
-                    modeBadge.textContent = currentMode === 'daily' ? `Daily • ${currentDateKey}` : 'Practice Mode';
+                    modeBadge.textContent = currentDateKey;
+                    if (!availableDates.includes(currentDateKey)) {
+                        availableDates.push(currentDateKey);
+                        availableDates.sort();
+                    }
+                    updateDateNavButtons();
 
-                    // Restore saved Wordle-style daily state if already played/started today
-                    if (currentMode === 'daily') {
-                        const saved = loadDailySave(currentDateKey);
-                        if (saved && saved.game_over) {
-                            currentGuessResults = saved.guessResults || [];
-                            currentGuessRow = currentGuessResults.length;
-                            gameControls.classList.add('hidden');
-                            giveUpBtn.classList.add('hidden');
-                            showGameRecap({
-                                total_guesses: saved.total_guesses,
-                                target_player: { name: saved.answer },
-                                is_winner: saved.is_winner,
-                                game_over: true
-                            }, Boolean(saved.is_winner));
-                            // Request reveal video after finishing today's daily
-                            try {
-                                const gu = await fetch(`${API_BASE}/game/give-up`, {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ session_id: currentSessionId })
-                                }).then(r => r.json());
-                                if (gu.reveal_video_url) swapToRevealVideo(gu.reveal_video_url);
-                            } catch {}
-                            hideStatus();
-                            return;
-                        }
+                    // Restore saved state ONLY if both date AND goal_id match
+                    const saved = loadDaySave(currentDateKey, currentGoalId);
+                    if (saved && saved.game_over) {
+                        currentGuessResults = saved.guessResults || [];
+                        currentGuessRow = currentGuessResults.length;
+                        gameControls.classList.add('hidden');
+                        giveUpBtn.classList.add('hidden');
+                        showGameRecap({
+                            total_guesses: saved.total_guesses,
+                            target_player: { name: saved.answer },
+                            is_winner: saved.is_winner,
+                            game_over: true
+                        }, Boolean(saved.is_winner));
+                        try {
+                            const gu = await fetch(`${API_BASE}/game/give-up`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ session_id: currentSessionId })
+                            }).then(r => r.json());
+                            if (gu.reveal_video_url) swapToRevealVideo(gu.reveal_video_url);
+                        } catch {}
+                        hideStatus();
+                        return;
                     }
 
                     if (result.video_data && result.video_data.video_url) {
@@ -1351,7 +1394,7 @@
                 const answerName = (result.target_player && result.target_player.name)
                     || (result.guess_result && result.guess_result.player && result.guess_result.player.name)
                     || 'Unknown';
-                saveDailyProgress(currentDateKey, {
+                saveDayProgress(currentDateKey, currentGoalId, {
                     game_over: true,
                     is_winner: Boolean(result.is_winner),
                     total_guesses: result.total_guesses,
@@ -1416,7 +1459,7 @@
                 if (result.success) {
                     gameControls.classList.add('hidden');
                     giveUpBtn.classList.add('hidden');
-                    saveDailyProgress(currentDateKey, {
+                    saveDayProgress(currentDateKey, currentGoalId, {
                         game_over: true,
                         is_winner: false,
                         total_guesses: currentGuessRow,
@@ -1435,7 +1478,9 @@
         }
 
         giveUpBtn.addEventListener('click', giveUp);
-        playAgainBtn.addEventListener('click', () => startNewGame('practice'));
+        if (prevDayBtn) prevDayBtn.addEventListener('click', () => goToAdjacentDay(-1));
+        if (nextDayBtn) nextDayBtn.addEventListener('click', () => goToAdjacentDay(1));
+        if (prevGoalRecapBtn) prevGoalRecapBtn.addEventListener('click', () => goToAdjacentDay(-1));
         if (shareResultBtn) {
             shareResultBtn.addEventListener('click', async () => {
                 const text = buildShareText();
@@ -1539,7 +1584,7 @@
             fixNavigationLinks();
             initializeModal();
             await loadPlayers();
-            await startNewGame('daily');
+            await startNewGame();
         }
 
         if (document.readyState === 'loading') {

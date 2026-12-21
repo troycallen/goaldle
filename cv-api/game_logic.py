@@ -197,18 +197,18 @@ class GoaldleGame:
 
     def start_new_game(
         self,
-        mode: str = "daily",
-        exclude_goal_id: Optional[str] = None,
+        date_key: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """Start an isolated game session without leaking the scorer's name."""
+        """Start an isolated game session for today (UTC) or a past archive date."""
         self._prune_expired_sessions()
-        date_key = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        today_key = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        target_date = (date_key or today_key).strip()
 
-        if mode == "practice":
-            goal = self.video_manager.get_random_goal(exclude_id=exclude_goal_id)
-        else:
-            mode = "daily"
-            goal = self.video_manager.get_daily_goal(date_key)
+        if target_date > today_key:
+            raise PermissionError("Future daily challenges are locked until midnight UTC.")
+
+        goal = self.video_manager.get_daily_goal(target_date)
+        mode = "daily" if target_date == today_key else "archive"
 
         target_player_name = goal["scorer"]
         target_player = self.get_player_by_name(target_player_name)
@@ -219,7 +219,7 @@ class GoaldleGame:
         session = GameSession(
             session_id=session_id,
             mode=mode,
-            date_key=date_key,
+            date_key=target_date,
             goal=goal,
             target_player=target_player,
             max_guesses=self.max_guesses,
@@ -230,7 +230,8 @@ class GoaldleGame:
         return {
             "session_id": session_id,
             "mode": mode,
-            "date_key": date_key,
+            "date_key": target_date,
+            "today_key": today_key,
             "goal_id": str(goal["id"]),
             "max_guesses": session.max_guesses,
             "attributes": ["name", "team", "position", "nationality", "age", "height"],

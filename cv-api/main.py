@@ -34,8 +34,7 @@ stats = SimpleStatsManager()
 
 
 class StartGameRequest(BaseModel):
-    mode: str = "daily"  # "daily" or "practice"
-    exclude_goal_id: Optional[str] = None
+    date_key: Optional[str] = None  # YYYY-MM-DD (UTC), defaults to today
 
 
 class GuessRequest(BaseModel):
@@ -180,12 +179,19 @@ async def get_players():
     return JSONResponse(content={"players": game.get_available_players()})
 
 
+@app.get("/game/dates")
+async def get_available_dates():
+    """Return all playable daily/archive dates up to today (UTC)."""
+    dates = game.video_manager.get_available_dates()
+    return JSONResponse(content={"dates": dates})
+
+
 @app.post("/game/start-with-video")
 async def start_game_with_video(payload: Optional[StartGameRequest] = None):
-    """Start an isolated game session and return an opaque video URL."""
+    """Start an isolated game session for today or a past archive date."""
     req = payload or StartGameRequest()
     try:
-        game_state = game.start_new_game(mode=req.mode, exclude_goal_id=req.exclude_goal_id)
+        game_state = game.start_new_game(date_key=req.date_key)
         session_id = game_state["session_id"]
         return JSONResponse(
             content={
@@ -197,6 +203,8 @@ async def start_game_with_video(payload: Optional[StartGameRequest] = None):
                 },
             }
         )
+    except PermissionError as e:
+        raise HTTPException(status_code=403, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

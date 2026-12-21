@@ -39,8 +39,18 @@ class VideoManager:
         """Return only approved/live goals (hides drafts pending QA)."""
         return [g for g in self.goals_db if g.get("status", "approved") != "draft"]
 
+    def get_available_dates(self, today_str: Optional[str] = None) -> List[str]:
+        """Return sorted list of playable scheduled dates up to and including today (UTC)."""
+        today = today_str or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        dates = sorted({
+            g["scheduled_date"]
+            for g in self.get_all_goals()
+            if g.get("scheduled_date") and g["scheduled_date"] <= today
+        })
+        return dates
+
     def get_daily_goal(self, date_str: Optional[str] = None) -> Dict[str, Any]:
-        """Pick today's scheduled goal (UTC), falling back to deterministic date hashing."""
+        """Pick the scheduled goal for `date_str` (UTC), falling back to deterministic hashing."""
         live_goals = self.get_all_goals()
         if not live_goals:
             raise ValueError("No approved goals available in goals_db.json")
