@@ -247,5 +247,90 @@
     "added_at": "2026-12-21",
     "source_url": "https://www.youtube.com/watch?v=P5LT4RPAiZY",
     "id": "23"
+  },
+  {
+    "uuid": "667fb8ba1edb",
+    "original_video": "cv-api/goals/originals/667fb8ba1edb.mp4",
+    "blurred_video": "cv-api/goals/blurred/667fb8ba1edb.mp4",
+    "original_key": "originals/667fb8ba1edb.mp4",
+    "blurred_key": "blurred/667fb8ba1edb.mp4",
+    "scorer": "Robin van Persie",
+    "status": "approved",
+    "scheduled_date": "2026-12-29",
+    "qa_sheet": "cv-pipeline/qa_previews/667fb8ba1edb_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=DeKSmd-hjwo",
+    "id": "24"
+  },
+  {
+    "uuid": "db15fc1ca238",
+    "original_video": "cv-api/goals/originals/db15fc1ca238.mp4",
+    "blurred_video": "cv-api/goals/blurred/db15fc1ca238.mp4",
+    "original_key": "originals/db15fc1ca238.mp4",
+    "blurred_key": "blurred/db15fc1ca238.mp4",
+    "scorer": "Olivier Giroud",
+    "status": "approved",
+    "scheduled_date": "2026-12-30",
+    "qa_sheet": "cv-pipeline/qa_previews/db15fc1ca238_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=wGOhxt5Ksc0",
+    "id": "25"
+  },
+  {
+    "uuid": "d10ae2ecd92b",
+    "original_video": "cv-api/goals/originals/d10ae2ecd92b.mp4",
+    "blurred_video": "cv-api/goals/blurred/d10ae2ecd92b.mp4",
+    "original_key": "originals/d10ae2ecd92b.mp4",
+    "blurred_key": "blurred/d10ae2ecd92b.mp4",
+    "scorer": "Benjamin Pavard",
+    "status": "approved",
+    "scheduled_date": "2026-12-31",
+    "qa_sheet": "cv-pipeline/qa_previews/d10ae2ecd92b_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=Ov39iGAgEn4",
+    "id": "26"
+  },
+  {
+    "uuid": "d06d85670bc4",
+    "original_video": "cv-api/goals/originals/d06d85670bc4.mp4",
+    "blurred_video": "cv-api/goals/blurred/d06d85670bc4.mp4",
+    "original_key": "originals/d06d85670bc4.mp4",
+    "blurred_key": "blurred/d06d85670bc4.mp4",
+    "scorer": "James Rodríguez",
+    "status": "approved",
+    "scheduled_date": "2027-01-01",
+    "qa_sheet": "cv-pipeline/qa_previews/d06d85670bc4_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=GESyL3MkgNU",
+    "id": "27"
+  },
+  {
+    "uuid": "0e7b9b302c27",
+    "original_video": "cv-api/goals/originals/0e7b9b302c27.mp4",
+    "blurred_video": "cv-api/goals/blurred/0e7b9b302c27.mp4",
+    "original_key": "originals/0e7b9b302c27.mp4",
+    "blurred_key": "blurred/0e7b9b302c27.mp4",
+    "scorer": "Eden Hazard",
+    "status": "approved",
+    "scheduled_date": "2027-01-02",
+    "qa_sheet": "cv-pipeline/qa_previews/0e7b9b302c27_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=wIWqvf60NhM",
+    "id": "28"
   }
 ]
