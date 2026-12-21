@@ -332,5 +332,216 @@
     "added_at": "2026-12-21",
     "source_url": "https://www.youtube.com/watch?v=wIWqvf60NhM",
     "id": "28"
+  },
+  {
+    "uuid": "0e3be57dcad2",
+    "original_video": "cv-api/goals/originals/0e3be57dcad2.mp4",
+    "blurred_video": "cv-api/goals/blurred/0e3be57dcad2.mp4",
+    "original_key": "originals/0e3be57dcad2.mp4",
+    "blurred_key": "blurred/0e3be57dcad2.mp4",
+    "scorer": "Ronaldinho",
+    "status": "approved",
+    "scheduled_date": "2027-01-03",
+    "qa_sheet": "cv-pipeline/qa_previews/0e3be57dcad2_qa.png",
+    "qa_warnings": [],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=fygu4KrxJqc",
+    "id": "29"
+  },
+  {
+    "uuid": "e7f5aebe0820",
+    "original_video": "cv-api/goals/originals/e7f5aebe0820.mp4",
+    "blurred_video": "cv-api/goals/blurred/e7f5aebe0820.mp4",
+    "original_key": "originals/e7f5aebe0820.mp4",
+    "blurred_key": "blurred/e7f5aebe0820.mp4",
+    "scorer": "Dennis Bergkamp",
+    "status": "approved",
+    "scheduled_date": "2027-01-04",
+    "qa_sheet": "cv-pipeline/qa_previews/e7f5aebe0820_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=1t_Dv2LEa3c",
+    "id": "30"
+  },
+  {
+    "uuid": "d20ef8b1866c",
+    "original_video": "cv-api/goals/originals/d20ef8b1866c.mp4",
+    "blurred_video": "cv-api/goals/blurred/d20ef8b1866c.mp4",
+    "original_key": "originals/d20ef8b1866c.mp4",
+    "blurred_key": "blurred/d20ef8b1866c.mp4",
+    "scorer": "Sergio Agüero",
+    "status": "approved",
+    "scheduled_date": "2027-01-05",
+    "qa_sheet": "cv-pipeline/qa_previews/d20ef8b1866c_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=ssiKKjOMNrM",
+    "id": "31"
+  },
+  {
+    "uuid": "c73dba2d480e",
+    "original_video": "cv-api/goals/originals/c73dba2d480e.mp4",
+    "blurred_video": "cv-api/goals/blurred/c73dba2d480e.mp4",
+    "original_key": "originals/c73dba2d480e.mp4",
+    "blurred_key": "blurred/c73dba2d480e.mp4",
+    "scorer": "Erling Haaland",
+    "status": "approved",
+    "scheduled_date": "2027-01-06",
+    "qa_sheet": "cv-pipeline/qa_previews/c73dba2d480e_qa.png",
+    "qa_warnings": [],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=8Jqu9GTriZQ",
+    "id": "32"
+  },
+  {
+    "uuid": "8fea9e83f899",
+    "original_video": "cv-api/goals/originals/8fea9e83f899.mp4",
+    "blurred_video": "cv-api/goals/blurred/8fea9e83f899.mp4",
+    "original_key": "originals/8fea9e83f899.mp4",
+    "blurred_key": "blurred/8fea9e83f899.mp4",
+    "scorer": "Luka Modrić",
+    "status": "approved",
+    "scheduled_date": "2027-01-07",
+    "qa_sheet": "cv-pipeline/qa_previews/8fea9e83f899_qa.png",
+    "qa_warnings": [],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=h59FWlvfi5s",
+    "id": "33"
+  },
+  {
+    "uuid": "e48d464485a1",
+    "original_video": "cv-api/goals/originals/e48d464485a1.mp4",
+    "blurred_video": "cv-api/goals/blurred/e48d464485a1.mp4",
+    "original_key": "originals/e48d464485a1.mp4",
+    "blurred_key": "blurred/e48d464485a1.mp4",
+    "scorer": "Jude Bellingham",
+    "status": "approved",
+    "scheduled_date": "2027-01-08",
+    "qa_sheet": "cv-pipeline/qa_previews/e48d464485a1_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=yfbTTmvIGG0",
+    "id": "34"
+  },
+  {
+    "uuid": "680c3ea2330f",
+    "original_video": "cv-api/goals/originals/680c3ea2330f.mp4",
+    "blurred_video": "cv-api/goals/blurred/680c3ea2330f.mp4",
+    "original_key": "originals/680c3ea2330f.mp4",
+    "blurred_key": "blurred/680c3ea2330f.mp4",
+    "scorer": "Andrés Iniesta",
+    "status": "approved",
+    "scheduled_date": "2027-01-09",
+    "qa_sheet": "cv-pipeline/qa_previews/680c3ea2330f_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=3pCPQDxZzfY",
+    "id": "35"
+  },
+  {
+    "uuid": "8ba28efbf5d9",
+    "original_video": "cv-api/goals/originals/8ba28efbf5d9.mp4",
+    "blurred_video": "cv-api/goals/blurred/8ba28efbf5d9.mp4",
+    "original_key": "originals/8ba28efbf5d9.mp4",
+    "blurred_key": "blurred/8ba28efbf5d9.mp4",
+    "scorer": "Kylian Mbappé",
+    "status": "approved",
+    "scheduled_date": "2027-01-10",
+    "qa_sheet": "cv-pipeline/qa_previews/8ba28efbf5d9_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=nJcbJ1YQcp4",
+    "id": "37"
+  },
+  {
+    "uuid": "fa13e053c2c9",
+    "original_video": "cv-api/goals/originals/fa13e053c2c9.mp4",
+    "blurred_video": "cv-api/goals/blurred/fa13e053c2c9.mp4",
+    "original_key": "originals/fa13e053c2c9.mp4",
+    "blurred_key": "blurred/fa13e053c2c9.mp4",
+    "scorer": "Neymar",
+    "status": "approved",
+    "scheduled_date": "2027-01-11",
+    "qa_sheet": "cv-pipeline/qa_previews/fa13e053c2c9_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=aV3W_DLMko8",
+    "id": "38"
+  },
+  {
+    "uuid": "8abf0c35a38f",
+    "original_video": "cv-api/goals/originals/8abf0c35a38f.mp4",
+    "blurred_video": "cv-api/goals/blurred/8abf0c35a38f.mp4",
+    "original_key": "originals/8abf0c35a38f.mp4",
+    "blurred_key": "blurred/8abf0c35a38f.mp4",
+    "scorer": "Kevin De Bruyne",
+    "status": "approved",
+    "scheduled_date": "2027-01-12",
+    "qa_sheet": "cv-pipeline/qa_previews/8abf0c35a38f_qa.png",
+    "qa_warnings": [],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=Wd3cVFFvSJQ",
+    "id": "39"
+  },
+  {
+    "uuid": "5c7e3c9d10a8",
+    "original_video": "cv-api/goals/originals/5c7e3c9d10a8.mp4",
+    "blurred_video": "cv-api/goals/blurred/5c7e3c9d10a8.mp4",
+    "original_key": "originals/5c7e3c9d10a8.mp4",
+    "blurred_key": "blurred/5c7e3c9d10a8.mp4",
+    "scorer": "Jack Wilshere",
+    "status": "approved",
+    "scheduled_date": "2027-01-13",
+    "qa_sheet": "cv-pipeline/qa_previews/5c7e3c9d10a8_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=Zj8Q-MaGM5g",
+    "id": "40"
+  },
+  {
+    "uuid": "432ee38522cc",
+    "original_video": "cv-api/goals/originals/432ee38522cc.mp4",
+    "blurred_video": "cv-api/goals/blurred/432ee38522cc.mp4",
+    "original_key": "originals/432ee38522cc.mp4",
+    "blurred_key": "blurred/432ee38522cc.mp4",
+    "scorer": "Arjen Robben",
+    "status": "approved",
+    "scheduled_date": "2027-01-14",
+    "qa_sheet": "cv-pipeline/qa_previews/432ee38522cc_qa.png",
+    "qa_warnings": [],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=QLMuCeM-t3M",
+    "id": "42"
+  },
+  {
+    "uuid": "9fb49e2d5b9c",
+    "original_video": "cv-api/goals/originals/9fb49e2d5b9c.mp4",
+    "blurred_video": "cv-api/goals/blurred/9fb49e2d5b9c.mp4",
+    "original_key": "originals/9fb49e2d5b9c.mp4",
+    "blurred_key": "blurred/9fb49e2d5b9c.mp4",
+    "scorer": "Kaká",
+    "status": "approved",
+    "scheduled_date": "2027-01-15",
+    "qa_sheet": "cv-pipeline/qa_previews/9fb49e2d5b9c_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=8LWuUkwrYkk",
+    "id": "43"
   }
 ]
