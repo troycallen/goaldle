@@ -169,8 +169,9 @@ def clean_team_name(raw: str) -> str:
     t = raw.strip()
     if t in TEAM_NORMALIZE:
         return TEAM_NORMALIZE[t]
-    # Skip national teams as club name
-    if "national" in t.lower() or "under-" in t.lower() or "u21" in t.lower() or "u20" in t.lower() or "u19" in t.lower():
+    # Skip national/youth/olympic teams as club name
+    low_t = t.lower()
+    if any(tok in low_t for tok in ("national", "olympic", "under-", "u21", "u20", "u19", "u18", "u17")):
         return ""
     for suffix in (" F.C.", " FC", " C.F.", " CF", " S.C.", " SC", " A.F.C."):
         if t.endswith(suffix) and len(t) > len(suffix) + 2:
@@ -223,7 +224,8 @@ def main() -> None:
         if not pos or pos == "Goalkeeper":
             continue
 
-        age = parse_age(row.get("dob", {}).get("value") or "")
+        dob_raw = (row.get("dob", {}).get("value") or "")[:10]
+        age = parse_age(dob_raw)
         height_cm = parse_height_cm(row.get("height", {}).get("value") or "")
         country = (row.get("countryLabel", {}).get("value") or "").strip()
         country = COUNTRY_NORMALIZE.get(country, country)
@@ -235,6 +237,7 @@ def main() -> None:
             "team": team,
             "position": pos,
             "nationality": country,
+            "birth_date": dob_raw,
             "age": age,
             "height": f"{height_cm}cm",
         }

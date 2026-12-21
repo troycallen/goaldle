@@ -237,10 +237,24 @@ class GoaldleGame:
             "attributes": ["name", "team", "position", "nationality", "age", "height"],
         }
 
+    def _compute_dynamic_age(self, player: Dict[str, Any]) -> int:
+        """Compute current age from birth_date (YYYY-MM-DD) in UTC, falling back to stored age."""
+        dob = player.get("birth_date")
+        if dob and isinstance(dob, str) and len(dob) >= 10:
+            try:
+                y, m, d = map(int, dob[:10].split("-"))
+                today = datetime.now(timezone.utc).date()
+                return today.year - y - ((today.month, today.day) < (m, d))
+            except ValueError:
+                pass
+        return int(player["age"])
+
     def get_player_by_name(self, name: str) -> Optional[Dict[str, Any]]:
         for player in self.players:
             if player["name"].lower() == name.lower():
-                return player
+                resolved = dict(player)
+                resolved["age"] = self._compute_dynamic_age(player)
+                return resolved
         return None
 
     def compare_age(self, guess_age: int, target_age: int) -> ComparisonResult:

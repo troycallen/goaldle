@@ -58,32 +58,31 @@ def _read_html(filename: str) -> str:
         return f.read()
 
 
+NO_CACHE_HEADERS = {
+    "Cache-Control": "no-cache, no-store, must-revalidate",
+    "Pragma": "no-cache",
+    "Expires": "0",
+}
+
+
 @app.get("/", response_class=HTMLResponse)
 async def root():
-    return Response(
-        content=_read_html("goaldle-game.html"),
-        media_type="text/html",
-        headers={
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            "Pragma": "no-cache",
-            "Expires": "0",
-        },
-    )
+    return Response(content=_read_html("goaldle-game.html"), media_type="text/html", headers=NO_CACHE_HEADERS)
 
 
 @app.get("/game", response_class=HTMLResponse)
 async def serve_game():
-    return HTMLResponse(content=_read_html("goaldle-game.html"))
+    return Response(content=_read_html("goaldle-game.html"), media_type="text/html", headers=NO_CACHE_HEADERS)
 
 
 @app.get("/faq", response_class=HTMLResponse)
 async def serve_faq():
-    return HTMLResponse(content=_read_html("faq.html"))
+    return Response(content=_read_html("faq.html"), media_type="text/html", headers=NO_CACHE_HEADERS)
 
 
 @app.get("/contact", response_class=HTMLResponse)
 async def serve_contact():
-    return HTMLResponse(content=_read_html("contact.html"))
+    return Response(content=_read_html("contact.html"), media_type="text/html", headers=NO_CACHE_HEADERS)
 
 
 @app.api_route("/favicon.png", methods=["GET", "HEAD"])
