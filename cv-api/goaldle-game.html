@@ -544,7 +544,7 @@
             border: 2px solid var(--border-strong);
             border-radius: 12px;
             padding: 1.25rem;
-            margin: 0 auto 1.5rem;
+            margin: 1.5rem auto 0;
             max-width: 620px;
             box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
             animation: fadeSlideIn 0.28s ease;
@@ -1008,6 +1008,25 @@
                     <div id="suggestions" class="suggestions-list hidden"></div>
                 </div>
 
+                <div id="guessesContainer" class="guesses-container">
+                    <div class="attribute-headers">
+                        <div class="attribute-header">Name</div>
+                        <div class="attribute-header">Club</div>
+                        <div class="attribute-header">Position</div>
+                        <div class="attribute-header">Country</div>
+                        <div class="attribute-header">Age</div>
+                        <div class="attribute-header">Height</div>
+                    </div>
+                    <div id="guesses">
+                        <div class="guess-row"><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div></div>
+                        <div class="guess-row"><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div></div>
+                        <div class="guess-row"><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div></div>
+                        <div class="guess-row"><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div></div>
+                        <div class="guess-row"><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div></div>
+                        <div class="guess-row"><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div></div>
+                    </div>
+                </div>
+
                 <div id="gameRecap" class="game-recap hidden">
                     <div class="recap-header">
                         <div class="recap-title" id="recapTitle">Challenge Complete</div>
@@ -1038,25 +1057,6 @@
                         <button id="shareResultBtn" class="btn">Share Result</button>
                         <button id="prevGoalRecapBtn" class="btn btn-secondary">Previous Day</button>
                         <button id="nextGoalRecapBtn" class="btn btn-secondary hidden">Next Day</button>
-                    </div>
-                </div>
-
-                <div id="guessesContainer" class="guesses-container">
-                    <div class="attribute-headers">
-                        <div class="attribute-header">Name</div>
-                        <div class="attribute-header">Club</div>
-                        <div class="attribute-header">Position</div>
-                        <div class="attribute-header">Country</div>
-                        <div class="attribute-header">Age</div>
-                        <div class="attribute-header">Height</div>
-                    </div>
-                    <div id="guesses">
-                        <div class="guess-row"><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div></div>
-                        <div class="guess-row"><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div></div>
-                        <div class="guess-row"><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div></div>
-                        <div class="guess-row"><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div></div>
-                        <div class="guess-row"><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div></div>
-                        <div class="guess-row"><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div><div class="guess-cell"></div></div>
                     </div>
                 </div>
             </div>
