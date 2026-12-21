@@ -161,6 +161,7 @@ def ingest_single(
     pipeline: GoaldleBlurPipeline,
     keep_audio: bool = False,
     upload_r2: bool = False,
+    cleanup_local: bool = False,
     status: str = "draft",
     scheduled_date: Optional[str] = None,
     source_url: Optional[str] = None,
@@ -208,6 +209,10 @@ def ingest_single(
             raise RuntimeError(
                 "R2 upload requested but R2_BUCKET, R2_ENDPOINT_URL, R2_ACCESS_KEY_ID, or R2_SECRET_ACCESS_KEY is missing."
             )
+        if cleanup_local and ok_orig and ok_blur:
+            original_out.unlink(missing_ok=True)
+            blurred_out.unlink(missing_ok=True)
+            print("  Cleaned up local .mp4 files (stored on R2 only)")
 
     entry = {
         "uuid": clip_uuid,
@@ -232,6 +237,7 @@ def process_batch_queue(
     pipeline: GoaldleBlurPipeline,
     keep_audio: bool = False,
     upload_r2: bool = False,
+    cleanup_local: bool = False,
 ) -> None:
     if not queue_path.exists():
         raise FileNotFoundError(f"Queue CSV not found: {queue_path}. Run discover_goals.py first.")
@@ -268,6 +274,7 @@ def process_batch_queue(
                     pipeline,
                     keep_audio=keep_audio,
                     upload_r2=upload_r2,
+                    cleanup_local=cleanup_local,
                     status="draft",
                     scheduled_date=sched,
                     source_url=url,
@@ -397,6 +404,7 @@ def main() -> None:
     parser.add_argument("--keep-audio", action="store_true", help="Keep audio in blurred clip")
     parser.add_argument("--no-hud-mask", action="store_true", help="Disable automatic scoreboard masking")
     parser.add_argument("--upload-r2", action="store_true", help="Require uploading clips to Cloudflare R2")
+    parser.add_argument("--cleanup-local", action="store_true", help="Delete local .mp4 files after successful R2 upload")
     parser.add_argument("--sync-r2", action="store_true", help="Upload all existing local clips in goals_db.json to R2")
     args = parser.parse_args()
 
@@ -420,7 +428,13 @@ def main() -> None:
     )
 
     if args.batch_queue:
-        process_batch_queue(Path(args.queue), pipeline, keep_audio=args.keep_audio, upload_r2=args.upload_r2)
+        process_batch_queue(
+            Path(args.queue),
+            pipeline,
+            keep_audio=args.keep_audio,
+            upload_r2=args.upload_r2,
+            cleanup_local=args.cleanup_local,
+        )
         return
 
     if args.batch_reprocess:

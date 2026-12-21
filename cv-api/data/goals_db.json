@@ -136,5 +136,103 @@
     "added_at": "2026-12-20",
     "source_url": "https://www.youtube.com/watch?v=k1mO4iJhcdA",
     "id": "17"
+  },
+  {
+    "uuid": "f6f621ca3631",
+    "original_video": "cv-api/goals/originals/f6f621ca3631.mp4",
+    "blurred_video": "cv-api/goals/blurred/f6f621ca3631.mp4",
+    "original_key": "originals/f6f621ca3631.mp4",
+    "blurred_key": "blurred/f6f621ca3631.mp4",
+    "scorer": "Zlatan Ibrahimović",
+    "status": "approved",
+    "scheduled_date": "2026-12-23",
+    "qa_sheet": "cv-pipeline/qa_previews/f6f621ca3631_qa.png",
+    "qa_warnings": [],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=Xh_KNH8QqSw",
+    "id": "18"
+  },
+  {
+    "uuid": "7656297d9b78",
+    "original_video": "cv-api/goals/originals/7656297d9b78.mp4",
+    "blurred_video": "cv-api/goals/blurred/7656297d9b78.mp4",
+    "original_key": "originals/7656297d9b78.mp4",
+    "blurred_key": "blurred/7656297d9b78.mp4",
+    "scorer": "Gareth Bale",
+    "status": "approved",
+    "scheduled_date": "2026-12-24",
+    "qa_sheet": "cv-pipeline/qa_previews/7656297d9b78_qa.png",
+    "qa_warnings": [
+      "No players detected on 18% of frames"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=EyhrZ4cjqFY",
+    "id": "19"
+  },
+  {
+    "uuid": "0a34133a27a2",
+    "original_video": "cv-api/goals/originals/0a34133a27a2.mp4",
+    "blurred_video": "cv-api/goals/blurred/0a34133a27a2.mp4",
+    "original_key": "originals/0a34133a27a2.mp4",
+    "blurred_key": "blurred/0a34133a27a2.mp4",
+    "scorer": "Cristiano Ronaldo",
+    "status": "approved",
+    "scheduled_date": "2026-12-25",
+    "qa_sheet": "cv-pipeline/qa_previews/0a34133a27a2_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=lLIe-_zlF58",
+    "id": "20"
+  },
+  {
+    "uuid": "c3795e79ab93",
+    "original_video": "cv-api/goals/originals/c3795e79ab93.mp4",
+    "blurred_video": "cv-api/goals/blurred/c3795e79ab93.mp4",
+    "original_key": "originals/c3795e79ab93.mp4",
+    "blurred_key": "blurred/c3795e79ab93.mp4",
+    "scorer": "Thierry Henry",
+    "status": "approved",
+    "scheduled_date": "2026-12-26",
+    "qa_sheet": "cv-pipeline/qa_previews/c3795e79ab93_qa.png",
+    "qa_warnings": [],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=3HA_8oGVQvQ",
+    "id": "21"
+  },
+  {
+    "uuid": "c6bc005f4b90",
+    "original_video": "cv-api/goals/originals/c6bc005f4b90.mp4",
+    "blurred_video": "cv-api/goals/blurred/c6bc005f4b90.mp4",
+    "original_key": "originals/c6bc005f4b90.mp4",
+    "blurred_key": "blurred/c6bc005f4b90.mp4",
+    "scorer": "Zinedine Zidane",
+    "status": "approved",
+    "scheduled_date": "2026-12-27",
+    "qa_sheet": "cv-pipeline/qa_previews/c6bc005f4b90_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=I-a-uIQhSBU",
+    "id": "22"
+  },
+  {
+    "uuid": "f61dfdf94073",
+    "original_video": "cv-api/goals/originals/f61dfdf94073.mp4",
+    "blurred_video": "cv-api/goals/blurred/f61dfdf94073.mp4",
+    "original_key": "originals/f61dfdf94073.mp4",
+    "blurred_key": "blurred/f61dfdf94073.mp4",
+    "scorer": "Roberto Carlos",
+    "status": "approved",
+    "scheduled_date": "2026-12-28",
+    "qa_sheet": "cv-pipeline/qa_previews/f61dfdf94073_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-21",
+    "source_url": "https://www.youtube.com/watch?v=P5LT4RPAiZY",
+    "id": "23"
   }
 ]
