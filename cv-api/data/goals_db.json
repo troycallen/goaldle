@@ -104,23 +104,6 @@
     "blurred_key": "blurred/ward-prowse_blurred.mp4"
   },
   {
-    "uuid": "ff89d5d11a90",
-    "original_video": "cv-api/goals/originals/ff89d5d11a90.mp4",
-    "blurred_video": "cv-api/goals/blurred/ff89d5d11a90.mp4",
-    "original_key": "originals/ff89d5d11a90.mp4",
-    "blurred_key": "blurred/ff89d5d11a90.mp4",
-    "scorer": "Christopher Nkunku",
-    "status": "approved",
-    "scheduled_date": "2026-12-21",
-    "qa_sheet": "cv-pipeline/qa_previews/ff89d5d11a90_qa.png",
-    "qa_warnings": [
-      "No static scoreboard/HUD detected (verify manually on QA sheet)"
-    ],
-    "added_at": "2026-12-20",
-    "source_url": "https://www.youtube.com/shorts/gsQGsF1-k9s",
-    "id": "14"
-  },
-  {
     "uuid": "183d6c1fdadb",
     "original_video": "cv-api/goals/originals/183d6c1fdadb.mp4",
     "blurred_video": "cv-api/goals/blurred/183d6c1fdadb.mp4",
@@ -128,7 +111,7 @@
     "blurred_key": "blurred/183d6c1fdadb.mp4",
     "scorer": "Bukayo Saka",
     "status": "approved",
-    "scheduled_date": "2026-12-22",
+    "scheduled_date": "2026-12-21",
     "qa_sheet": "cv-pipeline/qa_previews/183d6c1fdadb_qa.png",
     "qa_warnings": [
       "No static scoreboard/HUD detected (verify manually on QA sheet)"
@@ -145,7 +128,7 @@
     "blurred_key": "blurred/a8a7166a3a89.mp4",
     "scorer": "Wayne Rooney",
     "status": "approved",
-    "scheduled_date": "2026-12-23",
+    "scheduled_date": "2026-12-22",
     "qa_sheet": "cv-pipeline/qa_previews/a8a7166a3a89_qa.png",
     "qa_warnings": [
       "No static scoreboard/HUD detected (verify manually on QA sheet)"

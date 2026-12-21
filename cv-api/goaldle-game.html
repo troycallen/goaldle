@@ -913,7 +913,7 @@
                             <div class="recap-stat-label">Guesses Used</div>
                         </div>
                         <div class="recap-stat">
-                            <div class="recap-stat-value" id="recapResult">❌</div>
+                            <div class="recap-stat-value" id="recapResult">Missed</div>
                             <div class="recap-stat-label">Result</div>
                         </div>
                         <div class="recap-stat">
@@ -926,8 +926,8 @@
                         <div class="recap-answer-value" id="recapAnswerPlayer">Unknown Player</div>
                     </div>
                     <div class="recap-actions">
-                        <button id="shareResultBtn" class="btn">Share Result 📋</button>
-                        <button id="playAgainBtn" class="btn" style="background: #2d3748; color: #ffeb3b; border-color: #ffeb3b;">Practice Mode →</button>
+                        <button id="shareResultBtn" class="btn">Share Result</button>
+                        <button id="playAgainBtn" class="btn" style="background: #2d3748; color: #ffeb3b; border-color: #ffeb3b;">Practice Mode</button>
                     </div>
                 </div>
                 
@@ -1084,7 +1084,7 @@
 
         function buildShareText() {
             const label = currentMode === 'daily' && currentDateKey ? `Goaldle ${currentDateKey}` : 'Goaldle Practice';
-            const score = recapResult.textContent === '✅' ? `${currentGuessResults.length}/6` : 'X/6';
+            const score = recapResult.textContent === 'Solved' ? `${currentGuessResults.length}/6` : 'X/6';
             const rows = currentGuessResults.map(gr =>
                 gr.comparisons.map(c => c.status === 'exact' ? '🟩' : (c.status === 'partial' ? '🟨' : '🟥')).join('')
             );
@@ -1391,7 +1391,8 @@
             const timeStr = `${minutes}:${seconds.toString().padStart(2, '0')}`;
 
             recapGuesses.textContent = result.total_guesses ?? currentGuessRow;
-            recapResult.textContent = isWinner ? '✅' : '❌';
+            recapResult.textContent = isWinner ? 'Solved' : 'Missed';
+            recapResult.style.color = isWinner ? '#68d391' : '#fc8181';
             recapTime.textContent = timeStr;
 
             const playerName = (result.target_player && result.target_player.name)
@@ -1440,8 +1441,8 @@
                 const text = buildShareText();
                 try {
                     await navigator.clipboard.writeText(text);
-                    shareResultBtn.textContent = 'Copied! ✅';
-                    setTimeout(() => { shareResultBtn.textContent = 'Share Result 📋'; }, 2000);
+                    shareResultBtn.textContent = 'Copied';
+                    setTimeout(() => { shareResultBtn.textContent = 'Share Result'; }, 2000);
                 } catch {
                     window.prompt('Copy your Goaldle result:', text);
                 }
@@ -1552,41 +1553,41 @@
     <div id="howToPlayModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>🥅 How to Play Goaldle</h2>
+                <h2>How to Play Goaldle</h2>
                 <span class="close">&times;</span>
             </div>
             <div class="modal-body">
                 <div class="how-to-step">
-                    <h3>🎥 Watch & Guess</h3>
-                    <p>Watch a blurred goal video and guess the scorer.</p>
+                    <h3>Watch &amp; Guess</h3>
+                    <p>Watch the masked goal clip and guess which player scored.</p>
                 </div>
 
                 <div class="how-to-step">
-                    <h3>🎯 Feedback Categories</h3>
-                    <p>Each guess gives clues about:</p>
+                    <h3>Feedback Categories</h3>
+                    <p>Each guess compares six attributes:</p>
                     <ul>
-                        <li><strong>Name</strong> - Player's name</li>
-                        <li><strong>Team</strong> - Club at time of scoring</li>
-                        <li><strong>Position</strong> - Field position (Striker, Winger, Midfielder, Centre Back, Wing Back)</li>
-                        <li><strong>Country</strong> - Player's nationality</li>
-                        <li><strong>Age</strong> - How old they are</li>
-                        <li><strong>Height</strong> - Player's height</li>
+                        <li><strong>Name</strong> — Player's name</li>
+                        <li><strong>Club</strong> — Player's club</li>
+                        <li><strong>Position</strong> — Striker, Winger, Midfielder, Centre Back, or Wing Back</li>
+                        <li><strong>Country</strong> — Player's nationality</li>
+                        <li><strong>Age</strong> — Player's age</li>
+                        <li><strong>Height</strong> — Player's height</li>
                     </ul>
                 </div>
 
                 <div class="how-to-step">
-                    <h3>📊 Understanding the Feedback</h3>
+                    <h3>Color Guide</h3>
                     <ul>
-                        <li><span class="correct">🟢 Green</span> - Exact match! You got this attribute right</li>
-                        <li><span class="close-guess">🟡 Yellow</span> - Close! Same league (Team), same continent (Country), or same type (Position)</li>
-                        <li><span class="wrong">🔴 Red</span> - Wrong attribute</li>
-                        <li><strong>⬆️ ⬇️ Arrows</strong> - For Age and Height, arrows show if the target is higher or lower</li>
+                        <li><span class="correct">Green</span> — Exact match</li>
+                        <li><span class="close-guess">Yellow</span> — Close (same league, same continent, same position group, or close age/height)</li>
+                        <li><span class="wrong">Red</span> — No match</li>
+                        <li><strong>↑ ↓ Arrows</strong> — Shows whether the scorer is older/younger or taller/shorter</li>
                     </ul>
                 </div>
 
                 <div class="how-to-step">
-                    <h3>⏱️ 6 Attempts</h3>
-                    <p>You have 6 guesses to identify the goal scorer. Use the color-coded feedback after each guess to narrow down your options!</p>
+                    <h3>6 Attempts</h3>
+                    <p>You have 6 guesses to identify the scorer. A new daily goal unlocks every day at midnight UTC.</p>
                 </div>
             </div>
         </div>
