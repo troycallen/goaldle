@@ -1,10 +1,11 @@
 import hashlib
 import json
 import os
+import random
 import time
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from video_manager import VideoManager
@@ -247,6 +248,19 @@ class GoaldleGame:
             "attributes": ["name", "team", "position", "nationality", "age", "height"],
         }
 
+    def _pick_scheduled_from_pool(self, pool: List[Any], target_date: str, seed: int) -> Any:
+        """Deterministically pick a unique item per day starting from 2026-12-08 with zero repeats across the full pool."""
+        epoch = date(2026, 12, 8)
+        try:
+            y, m, d = map(int, target_date.split("-"))
+            day_offset = (date(y, m, d) - epoch).days
+        except ValueError:
+            day_offset = 0
+        indices = list(range(len(pool)))
+        rng = random.Random(seed)
+        rng.shuffle(indices)
+        return pool[indices[day_offset % len(indices)]]
+
     def start_player_game(self, date_key: Optional[str] = None) -> Dict[str, Any]:
         """Start a LoLdle-style text-only Daily Player session (attributes only, no video)."""
         self._prune_expired_sessions()
@@ -256,8 +270,7 @@ class GoaldleGame:
             raise PermissionError("Future daily challenges are locked until midnight UTC.")
 
         pool_names = [c["name"] for c in self.careers] if self.careers else [p["name"] for p in self.players]
-        digest = hashlib.sha256(f"goaldle-player-v1-{target_date}".encode("utf-8")).hexdigest()
-        target_name = pool_names[int(digest[:8], 16) % len(pool_names)]
+        target_name = self._pick_scheduled_from_pool(pool_names, target_date, seed=20261208)
         target_player = self.get_player_by_name(target_name)
         if not target_player:
             target_player = self.get_player_by_name(self.players[0]["name"])
@@ -293,8 +306,7 @@ class GoaldleGame:
         if not self.careers:
             raise ValueError("Career database (career_db.json) is not available.")
 
-        digest = hashlib.sha256(f"goaldle-career-v1-{target_date}".encode("utf-8")).hexdigest()
-        career_entry = self.careers[int(digest[:8], 16) % len(self.careers)]
+        career_entry = self._pick_scheduled_from_pool(self.careers, target_date, seed=20261299)
         target_player = self.get_player_by_name(career_entry["name"])
         if not target_player:
             raise ValueError(f"Career player '{career_entry['name']}' not found in players database")
