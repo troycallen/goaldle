@@ -216,18 +216,17 @@
             padding: 18px 20px 0;
         }
 
-        /* Fixed-width Segmented Control (zero shift on click) */
+        /* Fixed-width Centered Segmented Control */
         .mode-bar-wrap {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
             margin: 0 auto 16px;
         }
 
         .mode-bar {
             display: inline-grid;
-            grid-template-columns: repeat(3, 118px);
+            grid-template-columns: repeat(3, 120px);
             background: var(--bg-surface);
             border: 1px solid var(--border-hairline);
             border-radius: 10px;
@@ -254,44 +253,38 @@
 
         .mode-tab:hover {
             color: var(--text-primary);
-            background: rgba(255, 255, 255, 0.03);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .mode-tab.done-solved {
+            background: rgba(22, 163, 74, 0.16);
+            border-color: rgba(22, 163, 74, 0.35);
+            color: #4ade80;
+        }
+
+        .mode-tab.done-missed {
+            background: rgba(220, 38, 38, 0.14);
+            border-color: rgba(220, 38, 38, 0.32);
+            color: #f87171;
         }
 
         .mode-tab.active {
             background: var(--bg-elevated);
-            border-color: rgba(250, 204, 21, 0.35);
+            border-color: rgba(250, 204, 21, 0.45);
             color: var(--accent);
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
         }
 
-        .mode-check {
-            font-size: 0.7rem;
-            font-weight: 800;
-            line-height: 1;
-            width: 16px;
-            height: 16px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 4px;
+        .mode-tab.active.done-solved {
+            background: rgba(22, 163, 74, 0.24);
+            border-color: #4ade80;
+            color: #86efac;
         }
 
-        .mode-check.solved {
-            background: rgba(22, 163, 74, 0.22);
-            color: #4ade80;
-        }
-
-        .mode-check.missed {
+        .mode-tab.active.done-missed {
             background: rgba(220, 38, 38, 0.22);
-            color: #f87171;
-        }
-
-        .daily-progress {
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--text-dim);
-            font-variant-numeric: tabular-nums;
-            min-width: 64px;
+            border-color: #f87171;
+            color: #fca5a5;
         }
 
         .game-container {
@@ -1151,20 +1144,13 @@
     </header>
 
     <div class="container">
-        <!-- Fixed-Width Segmented Mode Switcher -->
+        <!-- Fixed-Width Centered Segmented Mode Switcher -->
         <div class="mode-bar-wrap">
             <div class="mode-bar" role="tablist" aria-label="Game modes">
-                <button class="mode-tab active" data-mode="goal" role="tab" aria-selected="true">
-                    Goal <span class="mode-check hidden" id="check-goal"></span>
-                </button>
-                <button class="mode-tab" data-mode="player" role="tab" aria-selected="false">
-                    Player <span class="mode-check hidden" id="check-player"></span>
-                </button>
-                <button class="mode-tab" data-mode="career" role="tab" aria-selected="false">
-                    Career <span class="mode-check hidden" id="check-career"></span>
-                </button>
+                <button class="mode-tab active" data-mode="goal" role="tab" aria-selected="true">Goal</button>
+                <button class="mode-tab" data-mode="player" role="tab" aria-selected="false">Player</button>
+                <button class="mode-tab" data-mode="career" role="tab" aria-selected="false">Career</button>
             </div>
-            <span class="daily-progress" id="dailyProgress">0/3 today</span>
         </div>
 
         <div class="game-container">
@@ -1464,25 +1450,13 @@
 
         function updateModeBadges() {
             const today = todayUtcKey || availableDates[availableDates.length - 1];
-            let doneCount = 0;
-            ['goal', 'player', 'career'].forEach((m) => {
-                const el = document.getElementById(`check-${m}`);
+            document.querySelectorAll('.mode-tab').forEach((btn) => {
+                const m = btn.dataset.mode;
                 const st = hasCompletedForMode(m, today);
-                if (!el) return;
-                el.classList.remove('hidden', 'solved', 'missed');
-                if (st === 'solved') {
-                    el.textContent = '✓';
-                    el.classList.add('solved');
-                    doneCount += 1;
-                } else if (st === 'missed') {
-                    el.textContent = '✕';
-                    el.classList.add('missed');
-                    doneCount += 1;
-                } else {
-                    el.classList.add('hidden');
-                }
+                btn.classList.remove('done-solved', 'done-missed');
+                if (st === 'solved') btn.classList.add('done-solved');
+                else if (st === 'missed') btn.classList.add('done-missed');
             });
-            if (dailyProgress) dailyProgress.textContent = `${doneCount}/3 today`;
         }
 
         function updateAttemptIndicator() {
