@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Goaldle - Daily Soccer Goal Guessing Game</title>
-    <meta name="description" content="A daily soccer goal guessing game. Watch famous goals with players blurred out and guess who scored. Test your football knowledge!">
+    <meta name="description" content="A daily soccer goal guessing game. Watch famous goals with players blurred out, play classic footballer guessing, and solve daily career transfer trails.">
 
     <!-- Favicons -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" id="favicon">
@@ -17,14 +17,14 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://goaldle.com/">
     <meta property="og:title" content="Goaldle - Daily Soccer Goal Guessing Game">
-    <meta property="og:description" content="A daily soccer goal guessing game. Watch famous goals with players blurred out and guess who scored. Test your football knowledge!">
+    <meta property="og:description" content="A daily soccer goal guessing game. Watch famous goals with players blurred out, play classic footballer guessing, and solve daily career transfer trails.">
     <meta property="og:image" content="https://goaldle.com/favicon.png">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://goaldle.com/">
     <meta property="twitter:title" content="Goaldle - Daily Soccer Goal Guessing Game">
-    <meta property="twitter:description" content="A daily soccer goal guessing game. Watch famous goals with players blurred out and guess who scored. Test your football knowledge!">
+    <meta property="twitter:description" content="A daily soccer goal guessing game. Watch famous goals with players blurred out, play classic footballer guessing, and solve daily career transfer trails.">
     <meta property="twitter:image" content="https://goaldle.com/favicon.png">
 
     <!-- Structured Data for SEO -->
@@ -33,7 +33,7 @@
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "Goaldle",
-      "description": "A daily soccer goal guessing game. Watch famous goals with players blurred out and guess who scored. Test your football knowledge!",
+      "description": "A daily soccer goal guessing game with masked goal clips, classic player guessing, and career path transfer trails.",
       "url": "https://goaldle.com",
       "applicationCategory": "GameApplication",
       "genre": "Sports Game",
@@ -154,7 +154,7 @@
             color: var(--text-muted);
             text-decoration: none;
             font-weight: 600;
-            font-size: 0.98rem;
+            font-size: 0.96rem;
             cursor: pointer;
             transition: color 0.15s ease;
             white-space: nowrap;
@@ -173,15 +173,77 @@
             background: rgba(255, 235, 59, 0.1);
             border: 1px solid rgba(255, 235, 59, 0.35);
             color: var(--accent);
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 700;
             white-space: nowrap;
+            cursor: pointer;
         }
 
         .container {
             max-width: 960px;
             margin: 0 auto;
-            padding: 20px 18px 0;
+            padding: 16px 18px 0;
+        }
+
+        /* LoLdle-style Mode Switcher */
+        .mode-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 0 auto 16px;
+            flex-wrap: wrap;
+        }
+
+        .mode-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .mode-tab:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        .mode-tab.active {
+            background: rgba(255, 235, 59, 0.14);
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 2px 10px rgba(255, 235, 59, 0.12);
+        }
+
+        .mode-check {
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 999px;
+        }
+
+        .mode-check.solved {
+            background: rgba(47, 158, 91, 0.25);
+            color: #4ade80;
+        }
+
+        .mode-check.missed {
+            background: rgba(200, 50, 50, 0.25);
+            color: #f87171;
+        }
+
+        .daily-progress {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-left: 4px;
         }
 
         .game-container {
@@ -349,6 +411,67 @@
             to { transform: rotate(360deg); }
         }
 
+        /* Text-Only Player & Career Path Prompt Cards */
+        .mode-stage-card {
+            width: 100%;
+            max-width: 820px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 20px 22px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .mode-stage-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .mode-stage-sub {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .career-trail {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .career-stop {
+            background: var(--bg-page);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 8px 13px;
+            text-align: center;
+        }
+
+        .career-club {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .career-years {
+            font-size: 0.75rem;
+            color: var(--accent);
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .career-arrow {
+            color: var(--text-dim);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
         .status {
             width: 100%;
             max-width: 880px;
@@ -372,16 +495,10 @@
             color: #fca5a5;
         }
 
-        .status.success {
-            background: rgba(47, 158, 91, 0.18);
-            border: 1px solid rgba(47, 158, 91, 0.45);
-            color: #86efac;
-        }
-
         .game-section {
             padding: 6px 0 24px;
             position: relative;
-            min-height: 320px;
+            min-height: 300px;
         }
 
         #gameControls {
@@ -521,13 +638,6 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
         }
 
-        .btn:disabled {
-            background: var(--border-strong);
-            border-color: var(--border-strong);
-            color: var(--text-muted);
-            cursor: not-allowed;
-        }
-
         .btn-secondary {
             background: var(--bg-elevated);
             color: var(--accent);
@@ -537,97 +647,6 @@
         .btn-secondary:hover:not(:disabled) {
             background: #303642;
             border-color: var(--accent);
-        }
-
-        .game-recap {
-            background: var(--bg-surface);
-            border: 2px solid var(--border-strong);
-            border-radius: 12px;
-            padding: 1.25rem;
-            margin: 1.5rem auto 0;
-            max-width: 620px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-            animation: fadeSlideIn 0.28s ease;
-        }
-
-        @keyframes fadeSlideIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .game-recap.win {
-            border-color: var(--exact);
-        }
-
-        .game-recap.lose {
-            border-color: var(--wrong);
-        }
-
-        .recap-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 1rem;
-            padding-bottom: 0.75rem;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-
-        .recap-title {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .recap-answer-inline {
-            text-align: right;
-        }
-
-        .recap-answer-label {
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-        }
-
-        .recap-answer-value {
-            font-size: 1.1rem;
-            font-weight: 800;
-            color: var(--accent);
-        }
-
-        .recap-stats {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.65rem;
-            margin-bottom: 1rem;
-        }
-
-        .recap-stat {
-            text-align: center;
-            padding: 0.6rem 0.4rem;
-            background: var(--bg-page);
-            border: 1px solid var(--border-subtle);
-            border-radius: 8px;
-        }
-
-        .recap-stat-value {
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: var(--accent);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .recap-stat-label {
-            font-size: 0.74rem;
-            color: var(--text-muted);
-            margin-top: 0.2rem;
-        }
-
-        .recap-actions {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 0.65rem;
         }
 
         .guesses-container {
@@ -705,24 +724,95 @@
             font-weight: 800;
         }
 
-        .guess-cell.exact {
-            background: var(--exact);
-            border-color: rgba(255, 255, 255, 0.14);
+        .guess-cell.exact { background: var(--exact); border-color: rgba(255, 255, 255, 0.14); }
+        .guess-cell.partial { background: var(--partial); border-color: rgba(255, 255, 255, 0.14); }
+        .guess-cell.none { background: var(--wrong); border-color: rgba(255, 255, 255, 0.14); }
+
+        .game-recap {
+            background: var(--bg-surface);
+            border: 2px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin: 1.5rem auto 0;
+            max-width: 620px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+            animation: fadeSlideIn 0.28s ease;
         }
 
-        .guess-cell.partial {
-            background: var(--partial);
-            border-color: rgba(255, 255, 255, 0.14);
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .guess-cell.none {
-            background: var(--wrong);
-            border-color: rgba(255, 255, 255, 0.14);
+        .game-recap.win { border-color: var(--exact); }
+        .game-recap.lose { border-color: var(--wrong); }
+
+        .recap-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-subtle);
         }
 
-        .hidden {
-            display: none !important;
+        .recap-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
         }
+
+        .recap-answer-inline { text-align: right; }
+
+        .recap-answer-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .recap-answer-value {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .recap-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+        }
+
+        .recap-stat {
+            text-align: center;
+            padding: 0.6rem 0.4rem;
+            background: var(--bg-page);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+        }
+
+        .recap-stat-value {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .recap-stat-label {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        .recap-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        .hidden { display: none !important; }
 
         /* Modal Styles */
         .modal {
@@ -744,7 +834,7 @@
             border: 2px solid var(--accent);
             border-radius: 14px;
             width: 92%;
-            max-width: 580px;
+            max-width: 560px;
             max-height: 82vh;
             overflow-y: auto;
             box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
@@ -761,7 +851,7 @@
         .modal-header h2 {
             margin: 0;
             color: #141619;
-            font-size: 1.35rem;
+            font-size: 1.3rem;
             font-weight: 800;
         }
 
@@ -776,9 +866,7 @@
             transition: background 0.15s ease;
         }
 
-        .close:hover {
-            background: rgba(0, 0, 0, 0.12);
-        }
+        .close:hover { background: rgba(0, 0, 0, 0.12); }
 
         .modal-body {
             padding: 22px;
@@ -791,44 +879,121 @@
             border-bottom: 1px solid var(--border-subtle);
         }
 
-        .how-to-step:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-            padding-bottom: 0;
-        }
-
-        .how-to-step h3 {
-            color: var(--accent);
-            margin-bottom: 8px;
-            font-size: 1.05rem;
-        }
-
-        .how-to-step p {
-            margin-bottom: 8px;
-            line-height: 1.55;
-            color: var(--text-muted);
-            font-size: 0.94rem;
-        }
-
-        .how-to-step ul {
-            margin: 6px 0 0;
-            padding-left: 18px;
-        }
-
-        .how-to-step li {
-            margin-bottom: 5px;
-            line-height: 1.5;
-            color: var(--text-muted);
-            font-size: 0.92rem;
-        }
-
-        .how-to-step li strong {
-            color: var(--text-primary);
-        }
+        .how-to-step:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .how-to-step h3 { color: var(--accent); margin-bottom: 8px; font-size: 1.05rem; }
+        .how-to-step p { margin-bottom: 8px; line-height: 1.55; color: var(--text-muted); font-size: 0.94rem; }
+        .how-to-step ul { margin: 6px 0 0; padding-left: 18px; }
+        .how-to-step li { margin-bottom: 5px; line-height: 1.5; color: var(--text-muted); font-size: 0.92rem; }
+        .how-to-step li strong { color: var(--text-primary); }
 
         .correct { color: #4ade80; font-weight: 700; }
         .close-guess { color: #facc15; font-weight: 700; }
         .wrong { color: #f87171; font-weight: 700; }
+
+        /* Stats Modal */
+        .stats-mode-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .stats-tab {
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--bg-page);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .stats-tab.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(255, 235, 59, 0.12);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: var(--bg-page);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 12px 6px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-lbl {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .dist-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 10px;
+        }
+
+        .dist-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 7px;
+            font-size: 0.86rem;
+        }
+
+        .dist-label {
+            width: 14px;
+            text-align: right;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .dist-bar-bg {
+            flex: 1;
+            background: var(--bg-page);
+            border-radius: 5px;
+            overflow: hidden;
+            height: 22px;
+        }
+
+        .dist-bar-fill {
+            height: 100%;
+            background: var(--exact);
+            min-width: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 7px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #ffffff;
+            border-radius: 5px;
+            transition: width 0.25s ease;
+        }
+
+        .dist-bar-fill.zero {
+            background: var(--border-subtle);
+            color: var(--text-muted);
+        }
 
         footer {
             text-align: center;
@@ -851,36 +1016,14 @@
 
         /* Mobile responsive */
         @media (max-width: 768px) {
-            .header {
-                padding: 8px 12px;
-            }
-
-            .nav-links {
-                gap: 8px;
-            }
-
-            .nav-link {
-                font-size: 0.85rem;
-            }
-
-            .logo-link {
-                font-size: 1.08rem;
-                padding: 3px 7px;
-            }
-
-            .logo-link img {
-                width: 19px;
-                height: 19px;
-            }
-
-            .streak-pill {
-                font-size: 0.74rem;
-                padding: 3px 7px;
-            }
-
-            .container {
-                padding: 14px 10px 0;
-            }
+            .header { padding: 8px 10px; }
+            .nav-links { gap: 8px; }
+            .nav-link { font-size: 0.82rem; }
+            .logo-link { font-size: 1.04rem; padding: 3px 7px; }
+            .logo-link img { width: 18px; height: 18px; }
+            .streak-pill { display: none; }
+            .container { padding: 12px 10px 0; }
+            .mode-tab { padding: 6px 12px; font-size: 0.82rem; }
 
             .challenge-bar {
                 grid-template-columns: 1fr auto;
@@ -894,23 +1037,10 @@
                 padding-top: 2px;
             }
 
-            .timer-text {
-                font-size: 0.82rem;
-            }
-
-            .recap-stats {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .recap-header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 6px;
-            }
-
-            .recap-answer-inline {
-                text-align: left;
-            }
+            .timer-text { font-size: 0.82rem; }
+            .recap-stats, .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .recap-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+            .recap-answer-inline { text-align: left; }
 
             .attribute-headers,
             .guess-row {
@@ -918,25 +1048,10 @@
                 gap: 4px;
             }
 
-            .attribute-header {
-                font-size: 0.65rem;
-                padding: 3px 2px;
-            }
-
-            .guess-cell {
-                font-size: 0.72rem;
-                padding: 5px 3px;
-                min-height: 40px;
-            }
-
-            .modal-content {
-                width: 94%;
-                margin: 8% auto;
-            }
-
-            .modal-body {
-                padding: 18px;
-            }
+            .attribute-header { font-size: 0.65rem; padding: 3px 2px; }
+            .guess-cell { font-size: 0.72rem; padding: 5px 3px; min-height: 40px; }
+            .modal-content { width: 94%; margin: 8% auto; }
+            .modal-body { padding: 18px; }
         }
     </style>
 </head>
@@ -950,9 +1065,11 @@
                 </a>
                 <span class="nav-separator">|</span>
                 <a href="#" class="nav-link how-to-play-trigger">How to Play</a>
+                <span class="nav-separator">|</span>
+                <a href="#" class="nav-link stats-trigger">Stats</a>
             </div>
             <div class="nav-links">
-                <span id="streakBadge" class="streak-pill hidden" title="Daily solve streak">Streak: 0</span>
+                <span id="streakBadge" class="streak-pill hidden stats-trigger" title="View your stats">Streak: 0</span>
                 <a href="/faq" class="nav-link">FAQ</a>
                 <span class="nav-separator">|</span>
                 <a href="/contact" class="nav-link">Contact</a>
@@ -961,8 +1078,21 @@
     </header>
 
     <div class="container">
+        <!-- LoLdle-style Mode Switcher -->
+        <div class="mode-bar" role="tablist" aria-label="Game modes">
+            <button class="mode-tab active" data-mode="goal" role="tab" aria-selected="true">
+                Goal <span class="mode-check hidden" id="check-goal"></span>
+            </button>
+            <button class="mode-tab" data-mode="player" role="tab" aria-selected="false">
+                Player <span class="mode-check hidden" id="check-player"></span>
+            </button>
+            <button class="mode-tab" data-mode="career" role="tab" aria-selected="false">
+                Career <span class="mode-check hidden" id="check-career"></span>
+            </button>
+            <span class="daily-progress" id="dailyProgress">0/3 today</span>
+        </div>
+
         <div class="game-container">
-            <!-- Video Section -->
             <div class="video-section">
                 <div id="videoStatus" class="status hidden"></div>
 
@@ -979,6 +1109,7 @@
                     </div>
                 </div>
 
+                <!-- Goal Mode: Video Player -->
                 <div id="videoDisplay" class="video-wrapper">
                     <div id="revealBadge" class="video-badge reveal hidden">Unblurred Reveal</div>
                     <div id="videoLoader" class="video-loader hidden">
@@ -986,6 +1117,19 @@
                         <span>Loading clip...</span>
                     </div>
                     <video id="gameVideo" controls autoplay muted loop playsinline preload="auto"></video>
+                </div>
+
+                <!-- Player Mode: Classic Text-Only Card -->
+                <div id="playerStage" class="mode-stage-card hidden">
+                    <div class="mode-stage-title">Daily Player Challenge</div>
+                    <p class="mode-stage-sub">Guess today's mystery footballer in 6 tries using Club, Position, Country, Age, and Height clues.</p>
+                </div>
+
+                <!-- Career Mode: Transfer Trail Card -->
+                <div id="careerStage" class="mode-stage-card hidden">
+                    <div class="mode-stage-title">Career Path Challenge</div>
+                    <p class="mode-stage-sub">Identify the footballer from their chronological senior club transfer trail.</p>
+                    <div id="careerTrail" class="career-trail"></div>
                 </div>
             </div>
 
@@ -1031,7 +1175,7 @@
                     <div class="recap-header">
                         <div class="recap-title" id="recapTitle">Challenge Complete</div>
                         <div class="recap-answer-inline">
-                            <div class="recap-answer-label">Scorer</div>
+                            <div class="recap-answer-label" id="recapAnswerLabel">Scorer</div>
                             <div class="recap-answer-value" id="recapAnswerPlayer">Unknown Player</div>
                         </div>
                     </div>
@@ -1055,6 +1199,7 @@
                     </div>
                     <div class="recap-actions">
                         <button id="shareResultBtn" class="btn">Share Result</button>
+                        <button id="nextModeBtn" class="btn btn-secondary hidden">Next Mode</button>
                         <button id="prevGoalRecapBtn" class="btn btn-secondary">Previous Day</button>
                         <button id="nextGoalRecapBtn" class="btn btn-secondary hidden">Next Day</button>
                     </div>
@@ -1065,6 +1210,7 @@
         <footer>
             <div class="footer-links">
                 <a href="#" class="nav-link how-to-play-trigger">How to Play</a>
+                <a href="#" class="nav-link stats-trigger">Stats</a>
                 <a href="/faq" class="nav-link">FAQ</a>
                 <a href="/contact" class="nav-link">Contact</a>
             </div>
@@ -1075,6 +1221,10 @@
     <script>
         // DOM elements
         const videoStatus = document.getElementById('videoStatus');
+        const videoDisplay = document.getElementById('videoDisplay');
+        const playerStage = document.getElementById('playerStage');
+        const careerStage = document.getElementById('careerStage');
+        const careerTrail = document.getElementById('careerTrail');
         const gameVideo = document.getElementById('gameVideo');
         const videoLoader = document.getElementById('videoLoader');
         const revealBadge = document.getElementById('revealBadge');
@@ -1090,6 +1240,7 @@
         const guesses = document.getElementById('guesses');
         const gameRecap = document.getElementById('gameRecap');
         const recapTitle = document.getElementById('recapTitle');
+        const recapAnswerLabel = document.getElementById('recapAnswerLabel');
         const recapGuesses = document.getElementById('recapGuesses');
         const recapResult = document.getElementById('recapResult');
         const recapTime = document.getElementById('recapTime');
@@ -1097,18 +1248,21 @@
         const recapAnswerPlayer = document.getElementById('recapAnswerPlayer');
         const prevGoalRecapBtn = document.getElementById('prevGoalRecapBtn');
         const nextGoalRecapBtn = document.getElementById('nextGoalRecapBtn');
+        const nextModeBtn = document.getElementById('nextModeBtn');
         const dateSelect = document.getElementById('dateSelect');
         const shareResultBtn = document.getElementById('shareResultBtn');
         const streakBadge = document.getElementById('streakBadge');
+        const dailyProgress = document.getElementById('dailyProgress');
 
         const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:8001' : '';
 
+        let activeMode = 'goal'; // 'goal' | 'player' | 'career'
+        let todayUtcKey = null;
         let availablePlayers = [];
         let normalizedPlayers = [];
         let availableDates = [];
         let currentSessionId = null;
         let currentGoalId = null;
-        let currentMode = 'daily';
         let currentDateKey = null;
         let currentGuesses = [];
         let currentGuessResults = [];
@@ -1116,15 +1270,13 @@
         let gameStartTime = null;
         let activeSuggestionIndex = -1;
         let isSubmittingGuess = false;
+        let statsModalMode = 'goal';
 
         const DAY_STORAGE_PREFIX = 'goaldle_day_v3_';
-        const STREAK_STORAGE_KEY = 'goaldle_streak_v2';
+        const STATS_STORAGE_KEY = 'goaldle_stats_v1';
 
         function normalizeText(str) {
-            return (str || '')
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .toLowerCase();
+            return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         }
 
         function storageKey(dateKey, goalId) {
@@ -1147,23 +1299,115 @@
             } catch {}
         }
 
-        function getStreakValue() {
+        // === Per-Mode Stats & Streaks ===
+        function defaultModeStats() {
+            return { played: 0, won: 0, streak: 0, maxStreak: 0, lastDate: null, dist: [0, 0, 0, 0, 0, 0], recordedKeys: [] };
+        }
+
+        function loadAllStats() {
             try {
-                const raw = localStorage.getItem(STREAK_STORAGE_KEY);
-                const st = raw ? JSON.parse(raw) : null;
-                return st && typeof st.streak === 'number' ? st.streak : 0;
+                const raw = localStorage.getItem(STATS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return {
+                    goal: { ...defaultModeStats(), ...(parsed.goal || {}) },
+                    player: { ...defaultModeStats(), ...(parsed.player || {}) },
+                    career: { ...defaultModeStats(), ...(parsed.career || {}) },
+                };
             } catch {
-                return 0;
+                return { goal: defaultModeStats(), player: defaultModeStats(), career: defaultModeStats() };
             }
         }
 
+        function recordModeStat(mode, dateKey, goalId, isWinner, guessesUsed) {
+            const key = storageKey(dateKey, goalId);
+            const all = loadAllStats();
+            const st = all[mode] || defaultModeStats();
+            if (!Array.isArray(st.recordedKeys)) st.recordedKeys = [];
+            if (st.recordedKeys.includes(key)) return;
+
+            st.played += 1;
+            if (isWinner) {
+                st.won += 1;
+                if (guessesUsed >= 1 && guessesUsed <= 6) {
+                    st.dist[guessesUsed - 1] = (st.dist[guessesUsed - 1] || 0) + 1;
+                }
+                if (dateKey === todayUtcKey) {
+                    const prev = new Date(dateKey + 'T00:00:00Z');
+                    prev.setUTCDate(prev.getUTCDate() - 1);
+                    const yesterday = prev.toISOString().slice(0, 10);
+                    st.streak = (st.lastDate === yesterday) ? (st.streak + 1) : 1;
+                    st.maxStreak = Math.max(st.maxStreak || 0, st.streak);
+                    st.lastDate = dateKey;
+                }
+            } else if (dateKey === todayUtcKey) {
+                st.streak = 0;
+                st.lastDate = dateKey;
+            }
+            st.recordedKeys.push(key);
+            all[mode] = st;
+            try {
+                localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(all));
+            } catch {}
+            renderStreakBadge();
+        }
+
+        function getModeStreak(mode) {
+            const all = loadAllStats();
+            return (all[mode] && all[mode].streak) || 0;
+        }
+
         function renderStreakBadge() {
-            const streak = getStreakValue();
+            const streak = getModeStreak(activeMode);
             if (streak > 0) {
                 streakBadge.textContent = `Streak: ${streak}`;
                 streakBadge.classList.remove('hidden');
             } else {
                 streakBadge.classList.add('hidden');
+            }
+        }
+
+        function hasCompletedForMode(mode, dateKey) {
+            if (!dateKey) return null;
+            try {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (!k || !k.startsWith(`${DAY_STORAGE_PREFIX}${dateKey}_`)) continue;
+                    const suffix = k.slice(`${DAY_STORAGE_PREFIX}${dateKey}_`.length);
+                    const matchesMode =
+                        (mode === 'player' && suffix.startsWith('player-')) ||
+                        (mode === 'career' && suffix.startsWith('career-')) ||
+                        (mode === 'goal' && !suffix.startsWith('player-') && !suffix.startsWith('career-'));
+                    if (matchesMode) {
+                        const saved = JSON.parse(localStorage.getItem(k) || '{}');
+                        if (saved.game_over) return saved.is_winner ? 'solved' : 'missed';
+                    }
+                }
+            } catch {}
+            return null;
+        }
+
+        function updateModeBadges() {
+            const today = todayUtcKey || availableDates[availableDates.length - 1];
+            let doneCount = 0;
+            ['goal', 'player', 'career'].forEach((m) => {
+                const el = document.getElementById(`check-${m}`);
+                const st = hasCompletedForMode(m, today);
+                if (!el) return;
+                el.classList.remove('hidden', 'solved', 'missed');
+                if (st === 'solved') {
+                    el.textContent = '✓';
+                    el.classList.add('solved');
+                    doneCount += 1;
+                } else if (st === 'missed') {
+                    el.textContent = '✕';
+                    el.classList.add('missed');
+                    doneCount += 1;
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+            if (dailyProgress) {
+                dailyProgress.textContent = `${doneCount}/3 today`;
             }
         }
 
@@ -1173,11 +1417,8 @@
             const pips = attemptPips.querySelectorAll('.attempt-pip');
             pips.forEach((pip, idx) => {
                 pip.classList.remove('used', 'current');
-                if (idx < currentGuessRow) {
-                    pip.classList.add('used');
-                } else if (idx === currentGuessRow) {
-                    pip.classList.add('current');
-                }
+                if (idx < currentGuessRow) pip.classList.add('used');
+                else if (idx === currentGuessRow) pip.classList.add('current');
             });
         }
 
@@ -1186,9 +1427,7 @@
             playerGuess.classList.remove('shake');
             void playerGuess.offsetWidth;
             playerGuess.classList.add('shake');
-            setTimeout(() => {
-                playerGuess.classList.remove('shake');
-            }, 350);
+            setTimeout(() => playerGuess.classList.remove('shake'), 350);
         }
 
         function clearInputHint() {
@@ -1206,27 +1445,14 @@
             }
         }
 
-        function hasCompletedDate(dateKey) {
-            try {
-                for (let i = 0; i < localStorage.length; i++) {
-                    const k = localStorage.key(i);
-                    if (k && k.startsWith(`${DAY_STORAGE_PREFIX}${dateKey}_`)) {
-                        const saved = JSON.parse(localStorage.getItem(k) || '{}');
-                        if (saved.game_over) return saved.is_winner ? 'solved' : 'missed';
-                    }
-                }
-            } catch {}
-            return null;
-        }
-
         function updateDateDropdown(todayKey = null) {
             if (!dateSelect) return;
-            const latest = todayKey || availableDates[availableDates.length - 1];
+            const latest = todayKey || todayUtcKey || availableDates[availableDates.length - 1];
             dateSelect.innerHTML = '';
             [...availableDates].reverse().forEach((dk) => {
                 const opt = document.createElement('option');
                 opt.value = dk;
-                const status = hasCompletedDate(dk);
+                const status = hasCompletedForMode(activeMode, dk);
                 const suffix = status === 'solved' ? ' — Solved' : (status === 'missed' ? ' — Missed' : '');
                 opt.textContent = `${formatDateLabel(dk, latest)}${suffix}`;
                 if (dk === currentDateKey) opt.selected = true;
@@ -1234,12 +1460,9 @@
             });
 
             const idx = availableDates.indexOf(currentDateKey);
-            if (prevGoalRecapBtn) {
-                prevGoalRecapBtn.classList.toggle('hidden', idx <= 0);
-            }
-            if (nextGoalRecapBtn) {
-                nextGoalRecapBtn.classList.toggle('hidden', idx < 0 || idx >= availableDates.length - 1);
-            }
+            if (prevGoalRecapBtn) prevGoalRecapBtn.classList.toggle('hidden', idx <= 0);
+            if (nextGoalRecapBtn) nextGoalRecapBtn.classList.toggle('hidden', idx < 0 || idx >= availableDates.length - 1);
+            updateModeBadges();
         }
 
         function goToAdjacentDay(delta) {
@@ -1251,28 +1474,9 @@
             }
         }
 
-        function updateDailyStreak(dateKey, isWinner) {
-            if (currentMode !== 'daily' || !dateKey) return;
-            try {
-                const raw = localStorage.getItem(STREAK_STORAGE_KEY);
-                const st = raw ? JSON.parse(raw) : { streak: 0, lastDate: null };
-                if (st.lastDate === dateKey) return;
-                if (isWinner) {
-                    const prev = new Date(dateKey + 'T00:00:00Z');
-                    prev.setUTCDate(prev.getUTCDate() - 1);
-                    const yesterday = prev.toISOString().slice(0, 10);
-                    st.streak = (st.lastDate === yesterday) ? (st.streak + 1) : 1;
-                } else {
-                    st.streak = 0;
-                }
-                st.lastDate = dateKey;
-                localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(st));
-                renderStreakBadge();
-            } catch {}
-        }
-
         function buildShareText() {
-            const label = currentDateKey ? `Goaldle ${currentDateKey}` : 'Goaldle';
+            const modeLabel = activeMode === 'goal' ? 'Goal' : (activeMode === 'player' ? 'Player' : 'Career');
+            const label = currentDateKey ? `Goaldle ${modeLabel} ${currentDateKey}` : `Goaldle ${modeLabel}`;
             const score = recapResult.textContent === 'Solved' ? `${currentGuessResults.length}/6` : 'X/6';
             const rows = currentGuessResults.map(gr =>
                 gr.comparisons.map(c => c.status === 'exact' ? '🟩' : (c.status === 'partial' ? '🟨' : '🟥')).join('')
@@ -1280,7 +1484,47 @@
             return `${label} ${score}\n\n${rows.join('\n')}\n\nhttps://goaldle.com`;
         }
 
-        // Video loading indicator hooks
+        function renderCareerTrail(clubs) {
+            careerTrail.innerHTML = '';
+            (clubs || []).forEach((stint, idx) => {
+                if (idx > 0) {
+                    const arrow = document.createElement('span');
+                    arrow.className = 'career-arrow';
+                    arrow.textContent = '→';
+                    careerTrail.appendChild(arrow);
+                }
+                const stop = document.createElement('div');
+                stop.className = 'career-stop';
+                const clubEl = document.createElement('div');
+                clubEl.className = 'career-club';
+                clubEl.textContent = stint.club;
+                const yrEl = document.createElement('div');
+                yrEl.className = 'career-years';
+                yrEl.textContent = stint.years;
+                stop.appendChild(clubEl);
+                stop.appendChild(yrEl);
+                careerTrail.appendChild(stop);
+            });
+        }
+
+        function setStageForMode(mode) {
+            videoDisplay.classList.toggle('hidden', mode !== 'goal');
+            playerStage.classList.toggle('hidden', mode !== 'player');
+            careerStage.classList.toggle('hidden', mode !== 'career');
+            if (mode !== 'goal') {
+                gameVideo.pause();
+                gameVideo.removeAttribute('src');
+                gameVideo.load();
+            }
+            document.querySelectorAll('.mode-tab').forEach(btn => {
+                const isAct = btn.dataset.mode === mode;
+                btn.classList.toggle('active', isAct);
+                btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+            });
+            renderStreakBadge();
+        }
+
+        // Video loading hooks
         gameVideo.addEventListener('loadstart', () => videoLoader.classList.remove('hidden'));
         gameVideo.addEventListener('canplay', () => videoLoader.classList.add('hidden'));
         gameVideo.addEventListener('error', () => videoLoader.classList.add('hidden'));
@@ -1293,10 +1537,7 @@
                 ]);
                 const pData = await pRes.json();
                 availablePlayers = pData.players || [];
-                normalizedPlayers = availablePlayers.map(name => ({
-                    name,
-                    norm: normalizeText(name)
-                }));
+                normalizedPlayers = availablePlayers.map(name => ({ name, norm: normalizeText(name) }));
                 if (dRes.ok) {
                     const dData = await dRes.json();
                     availableDates = dData.dates || [];
@@ -1308,11 +1549,17 @@
         }
 
         async function startNewGame(dateKey = null) {
-            videoLoader.classList.remove('hidden');
+            setStageForMode(activeMode);
+            if (activeMode === 'goal') videoLoader.classList.remove('hidden');
             hideStatus();
 
+            const endpoint =
+                activeMode === 'player' ? '/game/start-player' :
+                activeMode === 'career' ? '/game/start-career' :
+                '/game/start-with-video';
+
             try {
-                const response = await fetch(`${API_BASE}/game/start-with-video`, {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ date_key: dateKey })
@@ -1325,16 +1572,21 @@
 
                     currentSessionId = result.game_state.session_id;
                     currentGoalId = result.game_state.goal_id;
-                    currentMode = result.game_state.mode;
                     currentDateKey = result.game_state.date_key;
+                    todayUtcKey = result.game_state.today_key || todayUtcKey;
                     currentGuesses = [];
                     currentGuessResults = [];
                     gameStartTime = Date.now();
+
                     if (!availableDates.includes(currentDateKey)) {
                         availableDates.push(currentDateKey);
                         availableDates.sort();
                     }
-                    updateDateDropdown(result.game_state.today_key);
+                    updateDateDropdown(todayUtcKey);
+
+                    if (activeMode === 'career' && result.game_state.clubs) {
+                        renderCareerTrail(result.game_state.clubs);
+                    }
 
                     const saved = loadDaySave(currentDateKey, currentGoalId);
                     if (saved && saved.game_over) {
@@ -1349,19 +1601,21 @@
                             game_over: true,
                             elapsed_str: saved.elapsed_str
                         }, Boolean(saved.is_winner));
-                        try {
-                            const gu = await fetch(`${API_BASE}/game/give-up`, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ session_id: currentSessionId })
-                            }).then(r => r.json());
-                            if (gu.reveal_video_url) swapToRevealVideo(gu.reveal_video_url);
-                        } catch {}
+                        if (activeMode === 'goal') {
+                            try {
+                                const gu = await fetch(`${API_BASE}/game/give-up`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ session_id: currentSessionId })
+                                }).then(r => r.json());
+                                if (gu.reveal_video_url) swapToRevealVideo(gu.reveal_video_url);
+                            } catch {}
+                        }
                         hideStatus();
                         return;
                     }
 
-                    if (result.video_data && result.video_data.video_url) {
+                    if (activeMode === 'goal' && result.video_data && result.video_data.video_url) {
                         revealBadge.classList.add('hidden');
                         gameVideo.muted = true;
                         gameVideo.loop = true;
@@ -1373,7 +1627,7 @@
                     hideStatus();
                 } else {
                     videoLoader.classList.add('hidden');
-                    showStatus(`Error: ${result.error || 'Failed to start game'}`, 'error');
+                    showStatus(`Error: ${result.error || result.detail || 'Failed to start game'}`, 'error');
                 }
             } catch (error) {
                 videoLoader.classList.add('hidden');
@@ -1383,7 +1637,6 @@
 
         function resetGameUI() {
             document.querySelector('.attribute-headers').classList.remove('visible');
-
             const rows = guesses.querySelectorAll('.guess-row');
             rows.forEach(row => {
                 row.classList.remove('filled', 'animate');
@@ -1417,13 +1670,9 @@
 
             for (const item of normalizedPlayers) {
                 if (guessedSet.has(item.norm)) continue;
-                if (item.norm.startsWith(q)) {
-                    prefix.push(item.name);
-                } else if (item.norm.includes(` ${q}`) || item.norm.includes(`-${q}`)) {
-                    wordMatch.push(item.name);
-                } else if (item.norm.includes(q)) {
-                    partial.push(item.name);
-                }
+                if (item.norm.startsWith(q)) prefix.push(item.name);
+                else if (item.norm.includes(` ${q}`) || item.norm.includes(`-${q}`)) wordMatch.push(item.name);
+                else if (item.norm.includes(q)) partial.push(item.name);
                 if (prefix.length >= 8) break;
             }
             return [...prefix, ...wordMatch, ...partial].slice(0, 7);
@@ -1432,12 +1681,10 @@
         function renderSuggestions(filtered) {
             suggestions.innerHTML = '';
             activeSuggestionIndex = -1;
-
             if (filtered.length === 0) {
                 suggestions.classList.add('hidden');
                 return;
             }
-
             filtered.forEach((player) => {
                 const div = document.createElement('div');
                 div.className = 'player-suggestion';
@@ -1454,11 +1701,8 @@
         playerGuess.addEventListener('input', (e) => {
             clearInputHint();
             const value = e.target.value;
-            if (value.trim().length > 0) {
-                renderSuggestions(searchPlayers(value));
-            } else {
-                suggestions.classList.add('hidden');
-            }
+            if (value.trim().length > 0) renderSuggestions(searchPlayers(value));
+            else suggestions.classList.add('hidden');
         });
 
         playerGuess.addEventListener('keydown', (e) => {
@@ -1488,9 +1732,7 @@
         });
 
         document.addEventListener('click', (e) => {
-            if (!gameControls.contains(e.target)) {
-                suggestions.classList.add('hidden');
-            }
+            if (!gameControls.contains(e.target)) suggestions.classList.add('hidden');
         });
 
         function selectPlayer(playerName) {
@@ -1517,10 +1759,7 @@
                 const response = await fetch(`${API_BASE}/game/guess`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        session_id: currentSessionId,
-                        player_name: player
-                    })
+                    body: JSON.stringify({ session_id: currentSessionId, player_name: player })
                 });
 
                 if (response.ok) {
@@ -1538,12 +1777,6 @@
                     try {
                         const errorJson = JSON.parse(errorText);
                         const detail = errorJson.detail || errorJson.error || 'Player not found';
-                        if (detail === 'Player already guessed') {
-                            showInputHint('Already guessed that player.');
-                            playerGuess.value = '';
-                            suggestions.classList.add('hidden');
-                            return;
-                        }
                         showInputHint(detail);
                     } catch {
                         showInputHint(`Server error (${response.status})`);
@@ -1559,38 +1792,32 @@
         function displayGuess(guessResult, animate = true) {
             const rows = guesses.querySelectorAll('.guess-row');
             const currentRow = rows[currentGuessRow];
+            if (!currentRow) return;
 
-            if (currentRow) {
-                if (currentGuessRow === 0) {
-                    document.querySelector('.attribute-headers').classList.add('visible');
-                }
-
-                currentRow.classList.add('filled');
-                if (animate) {
-                    currentRow.classList.remove('animate');
-                    void currentRow.offsetWidth;
-                    currentRow.classList.add('animate');
-                }
-
-                const cells = currentRow.querySelectorAll('.guess-cell');
-                guessResult.comparisons.forEach((comp, index) => {
-                    if (cells[index]) {
-                        if ((comp.attribute === 'age' || comp.attribute === 'height') && comp.status !== 'exact') {
-                            let arrow = '';
-                            if (comp.hint && (comp.hint.includes('higher') || comp.hint.includes('taller'))) {
-                                arrow = ' ↑';
-                            } else if (comp.hint && (comp.hint.includes('lower') || comp.hint.includes('shorter'))) {
-                                arrow = ' ↓';
-                            }
-                            cells[index].innerHTML = `${comp.guess_value}<span class="arrow">${arrow}</span>`;
-                        } else {
-                            cells[index].textContent = comp.guess_value;
-                        }
-                        cells[index].className = `guess-cell ${comp.status}`;
-                    }
-                });
-                currentGuessRow++;
+            if (currentGuessRow === 0) {
+                document.querySelector('.attribute-headers').classList.add('visible');
             }
+            currentRow.classList.add('filled');
+            if (animate) {
+                currentRow.classList.remove('animate');
+                void currentRow.offsetWidth;
+                currentRow.classList.add('animate');
+            }
+
+            const cells = currentRow.querySelectorAll('.guess-cell');
+            guessResult.comparisons.forEach((comp, index) => {
+                if (!cells[index]) return;
+                if ((comp.attribute === 'age' || comp.attribute === 'height') && comp.status !== 'exact') {
+                    let arrow = '';
+                    if (comp.hint && (comp.hint.includes('higher') || comp.hint.includes('taller'))) arrow = ' ↑';
+                    else if (comp.hint && (comp.hint.includes('lower') || comp.hint.includes('shorter'))) arrow = ' ↓';
+                    cells[index].innerHTML = `${comp.guess_value}<span class="arrow">${arrow}</span>`;
+                } else {
+                    cells[index].textContent = comp.guess_value;
+                }
+                cells[index].className = `guess-cell ${comp.status}`;
+            });
+            currentGuessRow++;
         }
 
         function formatElapsed() {
@@ -1601,28 +1828,25 @@
         }
 
         function updateGameState(result) {
-            if (result.game_over) {
-                gameControls.classList.add('hidden');
-                giveUpBtn.classList.add('hidden');
-                const elapsedStr = formatElapsed();
-                const answerName = (result.target_player && result.target_player.name)
-                    || (result.guess_result && result.guess_result.player && result.guess_result.player.name)
-                    || 'Unknown';
-                saveDayProgress(currentDateKey, currentGoalId, {
-                    game_over: true,
-                    is_winner: Boolean(result.is_winner),
-                    total_guesses: result.total_guesses,
-                    answer: answerName,
-                    elapsed_str: elapsedStr,
-                    guessResults: currentGuessResults
-                });
-                updateDailyStreak(currentDateKey, Boolean(result.is_winner));
-                updateDateDropdown();
-                showGameRecap({ ...result, elapsed_str: elapsedStr }, Boolean(result.is_winner));
-                if (result.reveal_video_url) {
-                    swapToRevealVideo(result.reveal_video_url);
-                }
-            }
+            if (!result.game_over) return;
+            gameControls.classList.add('hidden');
+            giveUpBtn.classList.add('hidden');
+            const elapsedStr = formatElapsed();
+            const answerName = (result.target_player && result.target_player.name)
+                || (result.guess_result && result.guess_result.player && result.guess_result.player.name)
+                || 'Unknown';
+            saveDayProgress(currentDateKey, currentGoalId, {
+                game_over: true,
+                is_winner: Boolean(result.is_winner),
+                total_guesses: result.total_guesses,
+                answer: answerName,
+                elapsed_str: elapsedStr,
+                guessResults: currentGuessResults
+            });
+            recordModeStat(activeMode, currentDateKey, currentGoalId, Boolean(result.is_winner), result.total_guesses);
+            updateDateDropdown();
+            showGameRecap({ ...result, elapsed_str: elapsedStr }, Boolean(result.is_winner));
+            if (result.reveal_video_url) swapToRevealVideo(result.reveal_video_url);
         }
 
         function swapToRevealVideo(revealUrl) {
@@ -1636,27 +1860,48 @@
             });
         }
 
+        function getNextIncompleteMode() {
+            const order = ['goal', 'player', 'career'];
+            const today = todayUtcKey || currentDateKey;
+            for (const m of order) {
+                if (m !== activeMode && !hasCompletedForMode(m, today)) return m;
+            }
+            return null;
+        }
+
         function showGameRecap(result, isWinner) {
             gameRecap.classList.remove('hidden', 'win', 'lose');
             gameRecap.classList.add(isWinner ? 'win' : 'lose');
 
-            recapTitle.textContent = isWinner ? 'Goal Identified' : 'Challenge Missed';
+            const winTitles = { goal: 'Goal Identified', player: 'Player Identified', career: 'Career Solved' };
+            recapTitle.textContent = isWinner ? winTitles[activeMode] : 'Challenge Missed';
+            recapAnswerLabel.textContent = activeMode === 'goal' ? 'Scorer' : 'Player';
+
             const used = result.total_guesses ?? currentGuessRow;
             recapGuesses.textContent = `${used}/6`;
             recapResult.textContent = isWinner ? 'Solved' : 'Missed';
             recapResult.style.color = isWinner ? '#4ade80' : '#f87171';
             recapTime.textContent = result.elapsed_str || formatElapsed();
-            recapStreak.textContent = getStreakValue();
+            recapStreak.textContent = getModeStreak(activeMode);
 
             const playerName = (result.target_player && result.target_player.name)
                 || (result.guess_result && result.guess_result.player && result.guess_result.player.name)
                 || 'Unknown';
             recapAnswerPlayer.textContent = playerName;
+
+            const nextM = getNextIncompleteMode();
+            if (nextM && nextModeBtn) {
+                const names = { goal: 'Play Goal Mode', player: 'Play Player Mode', career: 'Play Career Mode' };
+                nextModeBtn.textContent = names[nextM];
+                nextModeBtn.dataset.targetMode = nextM;
+                nextModeBtn.classList.remove('hidden');
+            } else if (nextModeBtn) {
+                nextModeBtn.classList.add('hidden');
+            }
         }
 
         async function giveUp() {
             if (!currentSessionId) return;
-
             try {
                 const response = await fetch(`${API_BASE}/game/give-up`, {
                     method: 'POST',
@@ -1664,7 +1909,6 @@
                     body: JSON.stringify({ session_id: currentSessionId })
                 });
                 const result = await response.json();
-
                 if (result.success) {
                     gameControls.classList.add('hidden');
                     giveUpBtn.classList.add('hidden');
@@ -1677,24 +1921,41 @@
                         elapsed_str: elapsedStr,
                         guessResults: currentGuessResults
                     });
-                    updateDailyStreak(currentDateKey, false);
+                    recordModeStat(activeMode, currentDateKey, currentGoalId, false, currentGuessRow);
                     updateDateDropdown();
                     showGameRecap({ ...result, elapsed_str: elapsedStr }, false);
-                    if (result.reveal_video_url) {
-                        swapToRevealVideo(result.reveal_video_url);
-                    }
+                    if (result.reveal_video_url) swapToRevealVideo(result.reveal_video_url);
                 }
             } catch (error) {
                 console.error('Failed to give up:', error);
             }
         }
 
+        // Mode tab listeners
+        document.querySelectorAll('.mode-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.mode;
+                if (target && target !== activeMode) {
+                    activeMode = target;
+                    startNewGame(currentDateKey);
+                }
+            });
+        });
+
+        if (nextModeBtn) {
+            nextModeBtn.addEventListener('click', () => {
+                const target = nextModeBtn.dataset.targetMode;
+                if (target) {
+                    activeMode = target;
+                    startNewGame(todayUtcKey);
+                }
+            });
+        }
+
         giveUpBtn.addEventListener('click', giveUp);
         if (dateSelect) {
             dateSelect.addEventListener('change', (e) => {
-                if (e.target.value && e.target.value !== currentDateKey) {
-                    startNewGame(e.target.value);
-                }
+                if (e.target.value && e.target.value !== currentDateKey) startNewGame(e.target.value);
             });
         }
         if (prevGoalRecapBtn) prevGoalRecapBtn.addEventListener('click', () => goToAdjacentDay(-1));
@@ -1718,42 +1979,78 @@
             videoStatus.classList.remove('hidden');
         }
 
-        function hideStatus() {
-            videoStatus.classList.add('hidden');
-        }
+        function hideStatus() { videoStatus.classList.add('hidden'); }
+        function showGame() { gameControls.classList.remove('hidden'); }
 
-        function showGame() {
-            gameControls.classList.remove('hidden');
-        }
-
-        function initializeModal() {
-            const modal = document.getElementById('howToPlayModal');
-            if (!modal) return;
-            const triggers = document.querySelectorAll('.how-to-play-trigger');
-            const closeBtn = modal.querySelector('.close');
-
-            triggers.forEach(trigger => {
-                trigger.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    modal.style.display = 'block';
-                });
+        // === Stats Modal ===
+        function renderStatsModal(mode) {
+            statsModalMode = mode;
+            const all = loadAllStats();
+            const st = all[mode] || defaultModeStats();
+            document.querySelectorAll('.stats-tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.statsMode === mode);
             });
+            document.getElementById('statPlayed').textContent = st.played;
+            document.getElementById('statWinPct').textContent = st.played > 0 ? `${Math.round((st.won / st.played) * 100)}%` : '0%';
+            document.getElementById('statCurStreak').textContent = st.streak || 0;
+            document.getElementById('statMaxStreak').textContent = st.maxStreak || 0;
 
-            if (closeBtn) {
-                closeBtn.addEventListener('click', function() {
-                    modal.style.display = 'none';
-                });
+            const distEl = document.getElementById('statsDistribution');
+            distEl.innerHTML = '';
+            const maxVal = Math.max(1, ...(st.dist || [0, 0, 0, 0, 0, 0]));
+            for (let i = 0; i < 6; i++) {
+                const count = (st.dist && st.dist[i]) || 0;
+                const pct = count > 0 ? Math.max(10, Math.round((count / maxVal) * 100)) : 8;
+                const row = document.createElement('div');
+                row.className = 'dist-row';
+                row.innerHTML = `
+                    <span class="dist-label">${i + 1}</span>
+                    <div class="dist-bar-bg">
+                        <div class="dist-bar-fill ${count === 0 ? 'zero' : ''}" style="width: ${pct}%">${count}</div>
+                    </div>
+                `;
+                distEl.appendChild(row);
             }
+        }
 
-            window.addEventListener('click', function(e) {
-                if (e.target === modal) {
-                    modal.style.display = 'none';
-                }
+        function initializeModals() {
+            const howModal = document.getElementById('howToPlayModal');
+            const statsModal = document.getElementById('statsModal');
+
+            document.querySelectorAll('.how-to-play-trigger').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    howModal.style.display = 'block';
+                });
             });
 
-            window.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && modal.style.display === 'block') {
-                    modal.style.display = 'none';
+            document.querySelectorAll('.stats-trigger').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    renderStatsModal(activeMode);
+                    statsModal.style.display = 'block';
+                });
+            });
+
+            document.querySelectorAll('.stats-tab').forEach(btn => {
+                btn.addEventListener('click', () => renderStatsModal(btn.dataset.statsMode));
+            });
+
+            [howModal, statsModal].forEach(modal => {
+                if (!modal) return;
+                const closeBtn = modal.querySelector('.close');
+                if (closeBtn) closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target === howModal) howModal.style.display = 'none';
+                if (e.target === statsModal) statsModal.style.display = 'none';
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (howModal) howModal.style.display = 'none';
+                    if (statsModal) statsModal.style.display = 'none';
                 }
             });
         }
@@ -1762,7 +2059,6 @@
             const isLocal = window.location.protocol === 'file:';
             const favicon = document.getElementById('favicon');
             const headerFavicon = document.getElementById('header-favicon');
-
             if (isLocal) {
                 document.querySelectorAll('a[href="/"]').forEach(link => { link.href = 'goaldle-game.html'; });
                 document.querySelectorAll('a[href="/faq"]').forEach(link => { link.href = 'faq.html'; });
@@ -1777,27 +2073,19 @@
 
         function updateDailyTimer() {
             const now = new Date();
-            const nextUtcMidnight = new Date(Date.UTC(
-                now.getUTCFullYear(),
-                now.getUTCMonth(),
-                now.getUTCDate() + 1,
-                0, 0, 0
-            ));
-
+            const nextUtcMidnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0));
             const diff = Math.max(0, nextUtcMidnight - now);
             const hours = Math.floor(diff / (1000 * 60 * 60));
             const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
             const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-            const timerDisplay = document.getElementById('timerDisplay');
-            timerDisplay.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timerDisplay').textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
         }
 
         async function initialize() {
             updateDailyTimer();
             setInterval(updateDailyTimer, 1000);
             fixNavigationLinks();
-            initializeModal();
+            initializeModals();
             renderStreakBadge();
             await loadPlayers();
             await startNewGame();
@@ -1819,8 +2107,12 @@
             </div>
             <div class="modal-body">
                 <div class="how-to-step">
-                    <h3>Watch &amp; Guess</h3>
-                    <p>Watch the masked goal clip and identify which footballer scored it. Once you finish or give up, the unblurred original clip unlocks.</p>
+                    <h3>Three Daily Modes</h3>
+                    <ul>
+                        <li><strong>Goal</strong> — Watch the masked goal clip and identify the scorer. The unblurred original unlocks when you finish.</li>
+                        <li><strong>Player</strong> — Classic text-only mode: guess the mystery footballer using only attribute clues.</li>
+                        <li><strong>Career</strong> — Identify the footballer from their chronological senior club transfer trail.</li>
+                    </ul>
                 </div>
 
                 <div class="how-to-step">
@@ -1842,14 +2134,51 @@
                         <li><span class="correct">Green</span> — Exact match</li>
                         <li><span class="close-guess">Yellow</span> — Close (same league, same continent, same position group, age within 3 years, or height within 5 cm)</li>
                         <li><span class="wrong">Red</span> — No match</li>
-                        <li><strong>↑ ↓ Arrows</strong> — Shows whether the scorer is older/younger or taller/shorter</li>
+                        <li><strong>↑ ↓ Arrows</strong> — Shows whether the target is older/younger or taller/shorter</li>
                     </ul>
                 </div>
 
                 <div class="how-to-step">
                     <h3>6 Attempts &amp; Archive</h3>
-                    <p>You have 6 guesses per goal. A new daily challenge unlocks at midnight UTC, and you can replay earlier days from the date selector.</p>
+                    <p>You have 6 guesses per mode. New daily challenges unlock at midnight UTC, and earlier days are playable from the date selector.</p>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Modal -->
+    <div id="statsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Stats</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="stats-mode-tabs">
+                    <button class="stats-tab active" data-stats-mode="goal">Goal</button>
+                    <button class="stats-tab" data-stats-mode="player">Player</button>
+                    <button class="stats-tab" data-stats-mode="career">Career</button>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-num" id="statPlayed">0</div>
+                        <div class="stat-lbl">Played</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" id="statWinPct">0%</div>
+                        <div class="stat-lbl">Win %</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" id="statCurStreak">0</div>
+                        <div class="stat-lbl">Streak</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" id="statMaxStreak">0</div>
+                        <div class="stat-lbl">Best Streak</div>
+                    </div>
+                </div>
+                <div class="dist-title">Guess Distribution</div>
+                <div id="statsDistribution"></div>
             </div>
         </div>
     </div>

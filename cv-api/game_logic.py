@@ -1,4 +1,6 @@
+import hashlib
 import json
+import os
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -19,15 +21,16 @@ class ComparisonResult:
 @dataclass
 class GameSession:
     session_id: str
-    mode: str  # "daily" or "practice"
+    mode: str  # "daily", "archive", "player", or "career"
     date_key: str
-    goal: Dict[str, Any]
+    goal: Optional[Dict[str, Any]]
     target_player: Dict[str, Any]
     guesses: List[Dict[str, Any]] = field(default_factory=list)
     max_guesses: int = 6
     is_winner: bool = False
     game_over: bool = False
     created_at: float = field(default_factory=time.time)
+    career_clubs: Optional[List[Dict[str, str]]] = None
 
 
 class GoaldleGame:
@@ -36,6 +39,13 @@ class GoaldleGame:
     def __init__(self, players_db_path: str = "data/players_db.json"):
         with open(players_db_path, "r", encoding="utf-8-sig") as f:
             self.players: List[Dict[str, Any]] = json.load(f)
+
+        career_path = os.path.join(os.path.dirname(os.path.abspath(players_db_path)), "career_db.json")
+        if os.path.exists(career_path):
+            with open(career_path, "r", encoding="utf-8-sig") as f:
+                self.careers: List[Dict[str, Any]] = json.load(f)
+        else:
+            self.careers = []
 
         self.video_manager = VideoManager()
         self.sessions: Dict[str, GameSession] = {}
@@ -237,6 +247,80 @@ class GoaldleGame:
             "attributes": ["name", "team", "position", "nationality", "age", "height"],
         }
 
+    def start_player_game(self, date_key: Optional[str] = None) -> Dict[str, Any]:
+        """Start a LoLdle-style text-only Daily Player session (attributes only, no video)."""
+        self._prune_expired_sessions()
+        today_key = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        target_date = (date_key or today_key).strip()
+        if target_date > today_key:
+            raise PermissionError("Future daily challenges are locked until midnight UTC.")
+
+        pool_names = [c["name"] for c in self.careers] if self.careers else [p["name"] for p in self.players]
+        digest = hashlib.sha256(f"goaldle-player-v1-{target_date}".encode("utf-8")).hexdigest()
+        target_name = pool_names[int(digest[:8], 16) % len(pool_names)]
+        target_player = self.get_player_by_name(target_name)
+        if not target_player:
+            target_player = self.get_player_by_name(self.players[0]["name"])
+
+        session_id = uuid.uuid4().hex
+        session = GameSession(
+            session_id=session_id,
+            mode="player",
+            date_key=target_date,
+            goal=None,
+            target_player=target_player,
+            max_guesses=self.max_guesses,
+        )
+        self.sessions[session_id] = session
+        return {
+            "session_id": session_id,
+            "mode": "player",
+            "date_key": target_date,
+            "today_key": today_key,
+            "goal_id": f"player-{target_date}",
+            "max_guesses": session.max_guesses,
+            "attributes": ["name", "team", "position", "nationality", "age", "height"],
+        }
+
+    def start_career_game(self, date_key: Optional[str] = None) -> Dict[str, Any]:
+        """Start a Career Path (Transfer Trail) session using chronological club history."""
+        self._prune_expired_sessions()
+        today_key = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        target_date = (date_key or today_key).strip()
+        if target_date > today_key:
+            raise PermissionError("Future daily challenges are locked until midnight UTC.")
+
+        if not self.careers:
+            raise ValueError("Career database (career_db.json) is not available.")
+
+        digest = hashlib.sha256(f"goaldle-career-v1-{target_date}".encode("utf-8")).hexdigest()
+        career_entry = self.careers[int(digest[:8], 16) % len(self.careers)]
+        target_player = self.get_player_by_name(career_entry["name"])
+        if not target_player:
+            raise ValueError(f"Career player '{career_entry['name']}' not found in players database")
+
+        session_id = uuid.uuid4().hex
+        session = GameSession(
+            session_id=session_id,
+            mode="career",
+            date_key=target_date,
+            goal=None,
+            target_player=target_player,
+            max_guesses=self.max_guesses,
+            career_clubs=career_entry["clubs"],
+        )
+        self.sessions[session_id] = session
+        return {
+            "session_id": session_id,
+            "mode": "career",
+            "date_key": target_date,
+            "today_key": today_key,
+            "goal_id": f"career-{target_date}",
+            "max_guesses": session.max_guesses,
+            "clubs": career_entry["clubs"],
+            "attributes": ["name", "team", "position", "nationality", "age", "height"],
+        }
+
     def _compute_dynamic_age(self, player: Dict[str, Any]) -> int:
         """Compute current age from birth_date (YYYY-MM-DD) in UTC, falling back to stored age."""
         dob = player.get("birth_date")
@@ -364,7 +448,8 @@ class GoaldleGame:
 
         if session.game_over:
             result["target_player"] = target
-            result["reveal_video_url"] = f"/media/reveal/{session_id}"
+            if session.goal is not None:
+                result["reveal_video_url"] = f"/media/reveal/{session_id}"
 
         return result
 
@@ -375,14 +460,16 @@ class GoaldleGame:
 
         session.game_over = True
         session.is_winner = False
-        return {
+        res: Dict[str, Any] = {
             "session_id": session_id,
             "game_over": True,
             "is_winner": False,
             "total_guesses": len(session.guesses),
             "target_player": session.target_player,
-            "reveal_video_url": f"/media/reveal/{session_id}",
         }
+        if session.goal is not None:
+            res["reveal_video_url"] = f"/media/reveal/{session_id}"
+        return res
 
     def get_game_state(self, session_id: str) -> Optional[Dict[str, Any]]:
         session = self.get_session(session_id)

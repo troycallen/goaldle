@@ -541,5 +541,133 @@
     "added_at": "2026-12-21",
     "source_url": "https://www.youtube.com/watch?v=8LWuUkwrYkk",
     "id": "43"
+  },
+  {
+    "uuid": "b096618f4ce3",
+    "original_video": "cv-api/goals/originals/b096618f4ce3.mp4",
+    "blurred_video": "cv-api/goals/blurred/b096618f4ce3.mp4",
+    "original_key": "originals/b096618f4ce3.mp4",
+    "blurred_key": "blurred/b096618f4ce3.mp4",
+    "scorer": "David Beckham",
+    "status": "approved",
+    "scheduled_date": "2027-01-16",
+    "qa_sheet": "cv-pipeline/qa_previews/b096618f4ce3_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-23",
+    "source_url": "https://www.youtube.com/watch?v=YvoRo9lVM40",
+    "id": "44"
+  },
+  {
+    "uuid": "e29e8860728c",
+    "original_video": "cv-api/goals/originals/e29e8860728c.mp4",
+    "blurred_video": "cv-api/goals/blurred/e29e8860728c.mp4",
+    "original_key": "originals/e29e8860728c.mp4",
+    "blurred_key": "blurred/e29e8860728c.mp4",
+    "scorer": "Paul Pogba",
+    "status": "approved",
+    "scheduled_date": "2027-01-17",
+    "qa_sheet": "cv-pipeline/qa_previews/e29e8860728c_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-23",
+    "source_url": "https://www.youtube.com/watch?v=FH6Za6_Vdf0",
+    "id": "45"
+  },
+  {
+    "uuid": "5cddaef56d80",
+    "original_video": "cv-api/goals/originals/5cddaef56d80.mp4",
+    "blurred_video": "cv-api/goals/blurred/5cddaef56d80.mp4",
+    "original_key": "originals/5cddaef56d80.mp4",
+    "blurred_key": "blurred/5cddaef56d80.mp4",
+    "scorer": "Lamine Yamal",
+    "status": "approved",
+    "scheduled_date": "2027-01-18",
+    "qa_sheet": "cv-pipeline/qa_previews/5cddaef56d80_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-23",
+    "source_url": "https://www.youtube.com/watch?v=pVSdBtMBNno",
+    "id": "46"
+  },
+  {
+    "uuid": "49697805456c",
+    "original_video": "cv-api/goals/originals/49697805456c.mp4",
+    "blurred_video": "cv-api/goals/blurred/49697805456c.mp4",
+    "original_key": "originals/49697805456c.mp4",
+    "blurred_key": "blurred/49697805456c.mp4",
+    "scorer": "Vinícius Júnior",
+    "status": "approved",
+    "scheduled_date": "2027-01-19",
+    "qa_sheet": "cv-pipeline/qa_previews/49697805456c_qa.png",
+    "qa_warnings": [],
+    "added_at": "2026-12-23",
+    "source_url": "https://www.youtube.com/watch?v=sUNbSsJnyBA",
+    "id": "47"
+  },
+  {
+    "uuid": "8ad48f519aca",
+    "original_video": "cv-api/goals/originals/8ad48f519aca.mp4",
+    "blurred_video": "cv-api/goals/blurred/8ad48f519aca.mp4",
+    "original_key": "originals/8ad48f519aca.mp4",
+    "blurred_key": "blurred/8ad48f519aca.mp4",
+    "scorer": "Toni Kroos",
+    "status": "approved",
+    "scheduled_date": "2027-01-20",
+    "qa_sheet": "cv-pipeline/qa_previews/8ad48f519aca_qa.png",
+    "qa_warnings": [],
+    "added_at": "2026-12-23",
+    "source_url": "https://www.youtube.com/watch?v=hDMuhgabjbo",
+    "id": "48"
+  },
+  {
+    "uuid": "26ce403a1ea6",
+    "original_video": "cv-api/goals/originals/26ce403a1ea6.mp4",
+    "blurred_video": "cv-api/goals/blurred/26ce403a1ea6.mp4",
+    "original_key": "originals/26ce403a1ea6.mp4",
+    "blurred_key": "blurred/26ce403a1ea6.mp4",
+    "scorer": "Francesco Totti",
+    "status": "approved",
+    "scheduled_date": "2027-01-21",
+    "qa_sheet": "cv-pipeline/qa_previews/26ce403a1ea6_qa.png",
+    "qa_warnings": [
+      "No static scoreboard/HUD detected (verify manually on QA sheet)"
+    ],
+    "added_at": "2026-12-23",
+    "source_url": "https://www.youtube.com/watch?v=-7MI9nmDhJk",
+    "id": "49"
+  },
+  {
+    "uuid": "bb8b20f95b6a",
+    "original_video": "cv-api/goals/originals/bb8b20f95b6a.mp4",
+    "blurred_video": "cv-api/goals/blurred/bb8b20f95b6a.mp4",
+    "original_key": "originals/bb8b20f95b6a.mp4",
+    "blurred_key": "blurred/bb8b20f95b6a.mp4",
+    "scorer": "Karim Benzema",
+    "status": "approved",
+    "scheduled_date": "2027-01-22",
+    "qa_sheet": "cv-pipeline/qa_previews/bb8b20f95b6a_qa.png",
+    "qa_warnings": [],
+    "added_at": "2026-12-23",
+    "source_url": "https://www.youtube.com/watch?v=z__Emn7UY6c",
+    "id": "50"
+  },
+  {
+    "uuid": "58e347561518",
+    "original_video": "cv-api/goals/originals/58e347561518.mp4",
+    "blurred_video": "cv-api/goals/blurred/58e347561518.mp4",
+    "original_key": "originals/58e347561518.mp4",
+    "blurred_key": "blurred/58e347561518.mp4",
+    "scorer": "Marcus Rashford",
+    "status": "approved",
+    "scheduled_date": "2027-01-23",
+    "qa_sheet": "cv-pipeline/qa_previews/58e347561518_qa.png",
+    "qa_warnings": [],
+    "added_at": "2026-12-23",
+    "source_url": "https://www.youtube.com/watch?v=p39bl0zfWXQ",
+    "id": "51"
   }
 ]

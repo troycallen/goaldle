@@ -208,6 +208,32 @@ async def start_game_with_video(payload: Optional[StartGameRequest] = None):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.post("/game/start-player")
+async def start_player_mode(payload: Optional[StartGameRequest] = None):
+    """Start a daily text-only Player guessing session (LoLdle Classic style)."""
+    req = payload or StartGameRequest()
+    try:
+        game_state = game.start_player_game(date_key=req.date_key)
+        return JSONResponse(content={"success": True, "game_state": game_state})
+    except PermissionError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/game/start-career")
+async def start_career_mode(payload: Optional[StartGameRequest] = None):
+    """Start a daily Career Path (Transfer Trail) session."""
+    req = payload or StartGameRequest()
+    try:
+        game_state = game.start_career_game(date_key=req.date_key)
+        return JSONResponse(content={"success": True, "game_state": game_state})
+    except PermissionError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.post("/game/guess")
 async def make_guess(request: GuessRequest):
     result = game.make_guess(request.session_id, request.player_name)
